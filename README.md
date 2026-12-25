@@ -4,7 +4,11 @@ A third-person, souls-style roguelite on a snowbound island. Unity 6000.5.1f1, H
 
 **Play the browser version (phone or desktop): https://iamknow0ne.github.io/onionring/** (source on the `gh-pages` branch)
 
-![Aurenoth, the last fight](docs/aurenoth.jpg)
+![The chained star](docs/star.jpg)
+
+| | |
+|---|---|
+| ![Vael](docs/vael.jpg) | ![Fire in the snow](docs/fire.jpg) |
 
 ## Play the Unity version
 Open the project in Unity, open `Assets/Gloam/Gloam.unity`, press Play. The island is built when the game starts (about two seconds). To make standalone copies, run `Gloam.Ed.Build.Go("mac")`, `("win")` or `("linux")` from the editor; they land in `Builds/`.
