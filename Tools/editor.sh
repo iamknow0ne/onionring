@@ -1,4 +1,4 @@
 #!/bin/sh
 # restart only this project's editor and wait for its bridge
-U=/Applications/Unity/Hub/Editor/6000.5.1f1/Unity.app; P=$HOME/vibecoding/Gloamreach; pkill -f "MacOS/Unity -projectPath $P -"; sleep 4; cp /tmp/gloam_editor.log /tmp/gloam_editor_prev.log 2>/dev/null
+U=/Applications/Unity/Hub/Editor/6000.5.1f1/Unity.app; P=$HOME/vibecoding/Gloamreach; pkill -f "MacOS/Unity -projectPath $P -"; sleep 4; for k in 1 2 3; do ioreg -r -d 1 -c IOAccelerator | grep -o "Device Utilization %\"=[0-9]*"; sleep 1; done; rm -rf "$P/Temp"; rm -f $(grep -l "$P/" $HOME/.unity-mcp/unity-mcp-status-*.json); cp /tmp/gloam_editor.log /tmp/gloam_editor_prev.log 2>/dev/null
 open -na $U --args -projectPath $P -accept-apiupdate -logFile /tmp/gloam_editor.log; cd $P; for i in $(seq 1 45); do sleep 3; [ $((i%5)) = 0 ] && open -a $U; python3 Tools/u.py cs 'return "up "+EditorApplication.isCompiling+EditorApplication.isUpdating;' 5 2>/dev/null | grep -q "up FalseFalse" && break; done; python3 Tools/u.py cs 'UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Gloam/Gloam.unity"); return "ready";'
