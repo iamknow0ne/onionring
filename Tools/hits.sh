@@ -1,0 +1,3 @@
+# hits.sh "<weapons>": does every swing connect, and from how far
+python3 Tools/u.py cs 'Gloam.Inp.bot=true; var g=Gloam.Game.I; g.meta=new Gloam.Meta(); g.Begin(); Gloam.Dbg.clock=true; Gloam.Dbg.god=true; Gloam.Inp.botDown.Clear(); Gloam.Game.fast=3; return 1;' >/dev/null; sleep 3
+for w in $1; do python3 Tools/u.py cs 'var p=Gloam.Player.I; p.wp[p.wi]=new Gloam.Wpn("'$w'",0,""); p.Dress(); Gloam.HitTest.Run("pilgrim"); return 1;' >/dev/null; for i in $(seq 1 30); do sleep 1.5; R=$(python3 Tools/u.py cs 'return Gloam.HitTest.result;'); case "$R" in *done*) break;; esac; done; echo "== $w"; echo "$R"; done
