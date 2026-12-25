@@ -21,6 +21,16 @@ float3 gun(float4 n,float s){ // DXT5nm / BC5 / RGB
     float3 r; n.a*=n.r; r.xy=(n.ag*2-1); r.z=sqrt(saturate(1-dot(r.xy,r.xy))); r.xy*=s; return normalize(r+float3(0,0,1e-4)); }
 #if !GPRE
 float4 gtrail(float3 p){ float2 u=(p.xz-_GTrailP.xy)/max(_GTrailP.z,1)+.5; float2 e=smoothstep(.5,.44,abs(u-.5)); return SAMPLE_TEXTURE2D_LOD(_GTrail,SCLA,u,0)*e.x*e.y; }
+// anything standing between the lens and the hero is stippled away
+float4 _GHero; // xyz centre, w on
+float gsee(float3 P){
+#if defined(SHADERPASS)&&defined(SHADERPASS_SHADOWS)
+#if SHADERPASS==SHADERPASS_SHADOWS
+ return 1;
+#endif
+#endif
+ if(_GHero.w<.5) return 1; float3 C=_WorldSpaceCameraPos,d=_GHero.xyz-C; float L=length(d); d/=max(L,.01); float3 q=P-C; float t=dot(q,d); if(t<-.3||t>L-.62) return 1; float r=length(q-d*t); float R=lerp(.95,.62,saturate(t/L)); float k=smoothstep(R*.62,R,r); k=max(k,smoothstep(L-1.0,L-.62,t)); if(k>=.999) return 1;
+ float4 h=TransformWorldToHClip(GetCameraRelativePositionWS(P)); float2 s=floor((h.xy/h.w*.5+.5)*_ScreenSize.xy); float g=frac(52.9829189*frac(dot(s+_TaaFrameInfo.z*5.588238,float2(.06711056,.00583715)))); return max(k,.12)>g?1:0; }
 // shared blood look: wet, dark in the middle, dries at the rim
 void gblood(float m,float n,inout float3 a,inout float sm,inout float3 N,float3 gN,inout float met){ float k=smoothstep(.5-.18,.5+.1,m*.95+n*.45-.2); float th=smoothstep(.45,1.0,m*.9+n*.35-.1); a=lerp(a,lerp(float3(.20,.012,.008),float3(.055,.002,.002),th),k*.96); sm=lerp(sm,lerp(.55,.9,th),k); N=normalize(lerp(N,gN,k*.55*th)); met*=1-k; }
 #endif
@@ -44,7 +54,7 @@ void SurfProp_float(float3 POS,float3 NRM,float3 TAN,float3 BIT,float4 UV,float4
  float sn=smoothstep(.0,.22,(up-lerp(1.05,.38,s))+(det-.55)*.42)*step(.01,s); float gl=gh2(floor(POS.xz*190)+floor(POS.y*190));
  c=lerp(c,float3(.80,.845,.90)*(.9+.16*det),sn); Smooth=lerp(Smooth,.28+.4*step(.985,gl),sn); Metal*=1-sn; AO=lerp(AO,1,sn*.7); N=normalize(lerp(N,normalize(gN+float3(det-.5,0,gn2(POS.zx*9)-.5)*.35),sn*.85));
  if(Blood>.001){ float2 bu=Tri>.5?POS.xz*2+POS.y*3:UV.xy*9; float bn=gf2(bu); gblood(saturate(Blood*1.25-.05),bn,c,Smooth,N,gN,Metal); }
- float d=gf2(OPOS.xy*6+OPOS.z*4); Alp=min(a.a>.0?1:1,1); if(Dis>.001){ float e=d-Dis*1.15+.02; Alp=e>0?1:0; em+=float3(6,1.6,.35)*30*smoothstep(.07,0,e); c=lerp(c,.01,smoothstep(.2,.02,e)); }
+ float d=gf2(OPOS.xy*6+OPOS.z*4); Alp=gsee(POS); if(Dis>.001){ float e=d-Dis*1.15+.02; Alp=e>0?Alp:0; em+=float3(6,1.6,.35)*30*smoothstep(.07,0,e); c=lerp(c,.01,smoothstep(.2,.02,e)); }
  oAlb=c; oN=N; Emis=em;
 #endif
 }
@@ -55,7 +65,7 @@ void SurfLeaf_float(float3 POS,float3 NRM,float3 TAN,float3 BIT,float4 UV,float4
 #else
  float4 a=SAMPLE_TEXTURE2D(Alb.tex,SREP,UV.xy),m=SAMPLE_TEXTURE2D(Msk.tex,SREP,UV.xy); float3 t=gun(SAMPLE_TEXTURE2D(Nor.tex,SREP,UV.xy),1); float3 gN=normalize(NRM); float3 N=normalize(t.x*TAN+t.y*BIT+t.z*gN);
  float v=gn2(POS.xz*.12)*.5+VC.r*.5; oAlb=a.rgb*Tint.rgb*(.72+.5*v); float sn=saturate(Snow)*_GClimate.x*smoothstep(.30,.95,gN.y*.85+(gn2(POS.xz*2.3+POS.y*2)-.5)*1.0+(gn2(UV.xy*70)-.5)*.75+.12); oAlb=lerp(oAlb,float3(.78,.83,.89),saturate(sn)*.85);
- oN=N; Metal=0; Smooth=lerp(m.a*.8,.75,_GClimate.y*.6); Smooth=lerp(Smooth,.3,sn); AO=m.g*VC.a; Emis=0; Trans=lerp(.35,.8,sn); Alp=a.a;
+ oN=N; Metal=0; Smooth=lerp(m.a*.8,.75,_GClimate.y*.6); Smooth=lerp(Smooth,.3,sn); AO=m.g*VC.a; Emis=0; Trans=lerp(.35,.8,sn); Alp=a.a*gsee(POS);
  if(Dis>.001){ float e=gf2(UV.xy*14+VC.r*5)-Dis*1.15+.02; Alp=e>0?Alp:0; Emis=float3(6,1.6,.35)*25*smoothstep(.09,0,e); oAlb*=smoothstep(0,.25,e); }
 #endif
 }

@@ -15,11 +15,20 @@ def rx(s,n):
 def port():
     import glob
     for f in glob.glob(os.path.expanduser('~/.unity-mcp/unity-mcp-status-*.json')):
-        j=json.load(open(f))
+        try: j=json.load(open(f))
+        except ValueError: continue
         if j.get('project_path','').startswith(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))): return j['unity_port']
     raise IOError('no bridge')
+def up():
+    # after a reload the bridge comes back only once the editor has had focus
+    for i in range(25):
+        try: return port()
+        except IOError:
+            if i%6==3: os.system('open -a /Applications/Unity/Hub/Editor/6000.5.1f1/Unity.app')
+            time.sleep(1)
+    return port()
 def call(t,p={},to=60):
-    s=socket.create_connection(('127.0.0.1',port()),timeout=to); s.settimeout(to); h=b''
+    s=socket.create_connection(('127.0.0.1',up()),timeout=to); s.settimeout(to); h=b''
     while not h.endswith(b'\n'): h+=s.recv(1)
     m=json.dumps({'type':t,'params':p}).encode(); s.sendall(struct.pack('>Q',len(m))+m)
     while True:
@@ -41,11 +50,13 @@ def build():
     if cs('return EditorApplication.isPlaying.ToString();')=='True': cs('EditorApplication.isPlaying=false; return 1;'); time.sleep(3); ready()
     n=os.path.getsize(LOG); import hashlib; H=lambda d:hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('Assets/Gloam/%s/*.cs'%d)))).hexdigest(); old=json.load(open('/tmp/gloam_hash.json')) if os.path.exists('/tmp/gloam_hash.json') else {}; cur={d:H(d) for d in('Scripts','Editor')}; dl=lambda k:os.path.getmtime('Library/ScriptAssemblies/%s.dll'%k)
     need=[(k,dl(k)) for k,d in (('Assembly-CSharp','Scripts'),('Assembly-CSharp-Editor','Editor')) if old.get(d)!=cur[d]]
-    call('refresh_unity',{'mode':'force','scope':'all','compile':'request','wait_for_ready':False},30); e=time.time()+100; er=[]
+    call('refresh_unity',{'mode':'force','scope':'all','compile':'request','wait_for_ready':False},30); e=time.time()+30; er=[]
     while time.time()<e:
         time.sleep(1); f=open(LOG,'rb'); f.seek(n); x=f.read().decode('utf8','replace'); er=sorted(set(re.findall(r'.*error CS.*',x)))
         if er or all(dl(k)>t for k,t in need): break
-    else: print('TIMEOUT: dll not rebuilt',need); return False
+    else:
+        ready(20)
+        if cs('return EditorUtility.scriptCompilationFailed.ToString();')!='False': x=open(LOG,'rb').read().decode('utf8','replace'); print('TIMEOUT',*sorted(set(re.findall(r'.*error CS.*',x)[-4:])),sep='\n'); return False
     time.sleep(1.5); ready(); x=open(LOG,'rb').read()[n:].decode('utf8','replace'); er=sorted(set(re.findall(r'.*error CS.*|.*Shader error.*|Shader Graph at .*error.*',x))); print('ERRORS\n'+'\n'.join(e[:260] for e in er[:14]) if er else 'compiled ok %s'%[k for k,_ in need]); er or json.dump(cur,open('/tmp/gloam_hash.json','w')); return not er
 def play(w=6):
     n=os.path.getsize(LOG); cs('EditorApplication.isPlaying=true; return 1;'); e=time.time()+90
