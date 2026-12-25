@@ -1,0 +1,32 @@
+/Library/
+/Temp/
+/Logs/
+/obj/
+/Build/
+/Builds/
+/UserSettings/
+/Captures/
+*.csproj
+*.sln
+*.slnx
+.DS_Store
+__pycache__/
+/Tools/dl/
+/Tools/.venv/
+
+# Asset Store packs: licensed to the owner, not for redistribution (restore with Tools/upk.py)
+/Assets/ThirdParty/
+/Assets/ThirdParty.meta
+/Assets/Gloam/Art/Char/*
+!/Assets/Gloam/Art/Char/*.meta
+
+# Generated from CC0 Poly Haven sources by the scripts in Tools/ (the .meta files stay, so references survive)
+/Assets/Gloam/Art/Tex/**/*.png
+/Assets/Gloam/Art/Tex/**/*.jpg
+/Assets/Gloam/Art/PropTex/**/*.png
+/Assets/Gloam/Art/Layers/*.png
+/Assets/Gloam/Art/Models/*.fbx
+/Assets/Gloam/Resources/W/lay_*.asset
+/Assets/Gloam/Resources/W/*.png
+/Assets/Gloam/Resources/W/height.bytes
+/Assets/Gloam/World/height.bytes

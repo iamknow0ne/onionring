@@ -1,0 +1,343 @@
+{
+ "boulder_01": {
+  "dir": "Tools/dl/models/boulder_01",
+  "albedo": "boulder_01_diff_2k.jpg",
+  "normal": "boulder_01_nor_gl_2k.exr",
+  "rough": "boulder_01_rough_2k.exr"
+ },
+ "brass_candleholders_01": {
+  "dir": "Tools/dl/models/brass_candleholders",
+  "albedo": "brass_candleholders_01_diff_2k.png",
+  "normal": "brass_candleholders_01_nor_gl_2k.png",
+  "rough": "brass_candleholders_01_rough_2k.png",
+  "metal": "brass_candleholders_01_metal_2k.png"
+ },
+ "brass_candleholders_02": {
+  "dir": "Tools/dl/models/brass_candleholders",
+  "albedo": "brass_candleholders_02_diff_2k.png",
+  "normal": "brass_candleholders_02_nor_gl_2k.png",
+  "rough": "brass_candleholders_02_rough_2k.png",
+  "metal": "brass_candleholders_02_metal_2k.png"
+ },
+ "brass_candleholders_03": {
+  "dir": "Tools/dl/models/brass_candleholders",
+  "albedo": "brass_candleholders_03_diff_2k.png",
+  "normal": "brass_candleholders_03_nor_gl_2k.png",
+  "rough": "brass_candleholders_03_rough_2k.png",
+  "metal": "brass_candleholders_03_metal_2k.png"
+ },
+ "brass_candleholders_candles": {
+  "dir": "Tools/dl/models/brass_candleholders",
+  "albedo": "brass_candleholders_candles_diff_2k.png",
+  "normal": "brass_candleholders_candles_nor_gl_2k.png",
+  "rough": "brass_candleholders_candles_rough_2k.png"
+ },
+ "brass_candleholders_flame": {
+  "dir": "Tools/dl/models/brass_candleholders",
+  "albedo": "brass_candleholders_flame_diff_2k.png"
+ },
+ "ceramic_vase_03": {
+  "dir": "Tools/dl/models/ceramic_vase_03",
+  "albedo": "ceramic_vase_03_diff_2k.jpg",
+  "normal": "ceramic_vase_03_nor_gl_2k.exr",
+  "rough": "ceramic_vase_03_rough_2k.jpg"
+ },
+ "coastal_cliff_01": {
+  "dir": "Tools/dl/models/coastal_cliff_01",
+  "albedo": "coastal_cliff_01_diff_2k.jpg",
+  "normal": "coastal_cliff_01_nor_gl_2k.exr",
+  "rough": "coastal_cliff_01_rough_2k.exr"
+ },
+ "dead_tree_trunk": {
+  "dir": "Tools/dl/models/dead_tree_trunk",
+  "albedo": "dead_tree_trunk_diff_2k.jpg",
+  "normal": "dead_tree_trunk_nor_gl_2k.exr",
+  "rough": "dead_tree_trunk_rough_2k.exr"
+ },
+ "dead_tree_trunk_02": {
+  "dir": "Tools/dl/models/dead_tree_trunk_02",
+  "albedo": "dead_tree_trunk_02_diff_2k.jpg",
+  "normal": "dead_tree_trunk_02_nor_gl_2k.exr",
+  "rough": "dead_tree_trunk_02_rough_2k.exr"
+ },
+ "fern_02": {
+  "dir": "Tools/dl/models/fern_02",
+  "albedo": "fern_02_diff_2k.jpg",
+  "normal": "fern_02_nor_gl_2k.exr",
+  "rough": "fern_02_rough_2k.exr",
+  "alpha": "fern_02_alpha_2k.png"
+ },
+ "fir_sapling_branches": {
+  "dir": "Tools/dl/models/fir_sapling",
+  "albedo": "fir_sapling_branches_diff_2k.png",
+  "normal": "fir_sapling_branches_nor_gl_2k.png",
+  "rough": "fir_sapling_branches_rough_2k.png"
+ },
+ "fir_sapling_twigs": {
+  "dir": "Tools/dl/models/fir_sapling",
+  "albedo": "fir_sapling_twigs_diff_2k.png",
+  "normal": "fir_sapling_twigs_nor_gl_2k.png",
+  "rough": "fir_sapling_twigs_rough_2k.png",
+  "alpha": "fir_sapling_twigs_alpha_2k.png"
+ },
+ "gothic_statue": {
+  "dir": "Tools/dl/models/gothic_statue",
+  "albedo": "gothic_statue_diff_2k.jpg",
+  "normal": "gothic_statue_nor_gl_2k.exr",
+  "rough": "gothic_statue_rough_2k.exr"
+ },
+ "kite_shield_body": {
+  "dir": "Tools/dl/models/kite_shield",
+  "albedo": "kite_shield_body_diff_2k.png",
+  "normal": "kite_shield_body_nor_gl_2k.png",
+  "rough": "kite_shield_body_rough_2k.png",
+  "metal": "kite_shield_body_metal_2k.png"
+ },
+ "kite_shield_clamps_and_trim": {
+  "dir": "Tools/dl/models/kite_shield",
+  "albedo": "kite_shield_clamps_trim_diff_2k.png",
+  "normal": "kite_shield_clamps_trim_nor_gl_2k.png",
+  "rough": "kite_shield_clamps_trim_rough_2k.png",
+  "metal": "kite_shield_clamps_trim_metal_2k.png"
+ },
+ "namaqualand_boulder_04": {
+  "dir": "Tools/dl/models/namaqualand_boulder_04",
+  "albedo": "namaqualand_boulder_04_diff_2k.jpg",
+  "normal": "namaqualand_boulder_04_nor_gl_2k.exr",
+  "rough": "namaqualand_boulder_04_rough_2k.exr"
+ },
+ "namaqualand_cliff_02": {
+  "dir": "Tools/dl/models/namaqualand_cliff_02",
+  "albedo": "namaqualand_cliff_02_diff_2k.jpg",
+  "normal": "namaqualand_cliff_02_nor_gl_2k.exr",
+  "rough": "namaqualand_cliff_02_rough_2k.exr"
+ },
+ "ornate_medieval_dagger": {
+  "dir": "Tools/dl/models/ornate_medieval_dagger",
+  "albedo": "ornate_medieval_dagger_diff_2k.jpg",
+  "normal": "ornate_medieval_dagger_nor_gl_2k.exr",
+  "rough": "ornate_medieval_dagger_rough_2k.exr",
+  "metal": "ornate_medieval_dagger_metal_2k.exr"
+ },
+ "ornate_medieval_mace": {
+  "dir": "Tools/dl/models/ornate_medieval_mace",
+  "albedo": "ornate_medieval_mace_diff_2k.jpg",
+  "normal": "ornate_medieval_mace_nor_gl_2k.exr",
+  "rough": "ornate_medieval_mace_rough_2k.exr",
+  "metal": "ornate_medieval_mace_metal_2k.exr"
+ },
+ "pine_roots_a": {
+  "dir": "Tools/dl/models/pine_roots",
+  "albedo": "pine_roots_a_diff_2k.png",
+  "normal": "pine_roots_a_nor_gl_2k.png",
+  "rough": "pine_roots_a_rough_2k.png"
+ },
+ "pine_roots_b": {
+  "dir": "Tools/dl/models/pine_roots",
+  "albedo": "pine_roots_b_diff_2k.png",
+  "normal": "pine_roots_b_nor_gl_2k.png",
+  "rough": "pine_roots_b_rough_2k.png"
+ },
+ "planter_pot_clay": {
+  "dir": "Tools/dl/models/planter_pot_clay",
+  "albedo": "planter_pot_clay_diff_2k.jpg",
+  "normal": "planter_pot_clay_nor_gl_2k.exr",
+  "rough": "planter_pot_clay_rough_2k.exr"
+ },
+ "rock_07": {
+  "dir": "Tools/dl/models/rock_07",
+  "albedo": "rock_07_diff_2k.jpg",
+  "normal": "rock_07_nor_gl_2k.exr",
+  "rough": "rock_07_rough_2k.exr"
+ },
+ "rock_face_01": {
+  "dir": "Tools/dl/models/rock_face_01",
+  "albedo": "rock_face_01_diff_2k.jpg",
+  "normal": "rock_face_01_nor_gl_2k.exr",
+  "rough": "rock_face_01_rough_2k.exr"
+ },
+ "rock_face_02": {
+  "dir": "Tools/dl/models/rock_face_02",
+  "albedo": "rock_face_02_diff_2k.jpg",
+  "normal": "rock_face_02_nor_gl_2k.exr",
+  "rough": "rock_face_02_rough_2k.exr"
+ },
+ "rock_moss_set_01": {
+  "dir": "Tools/dl/models/rock_moss_set_01",
+  "albedo": "rock_moss_set_01_diff_2k.jpg",
+  "normal": "rock_moss_set_01_nor_gl_2k.exr",
+  "rough": "rock_moss_set_01_rough_2k.jpg"
+ },
+ "rock_moss_set_02": {
+  "dir": "Tools/dl/models/rock_moss_set_02",
+  "albedo": "rock_moss_set_02_diff_2k.jpg",
+  "normal": "rock_moss_set_02_nor_gl_2k.exr",
+  "rough": "rock_moss_set_02_rough_2k.jpg"
+ },
+ "shrub_03": {
+  "dir": "Tools/dl/models/shrub_03",
+  "albedo": "shrub_03_diff_2k.jpg",
+  "normal": "shrub_03_nor_gl_2k.exr",
+  "rough": "shrub_03_rough_2k.exr",
+  "alpha": "shrub_03_alpha_2k.png"
+ },
+ "shrub_04": {
+  "dir": "Tools/dl/models/shrub_04",
+  "albedo": "shrub_04_diff_2k.jpg",
+  "normal": "shrub_04_nor_gl_2k.exr",
+  "rough": "shrub_04_rough_2k.exr",
+  "alpha": "shrub_04_alpha_2k.png"
+ },
+ "stone_01": {
+  "dir": "Tools/dl/models/stone_01",
+  "albedo": "stone_01_diff_2k.jpg",
+  "normal": "stone_01_nor_gl_2k.exr",
+  "rough": "stone_01_rough_2k.exr"
+ },
+ "stone_fire_pit": {
+  "dir": "Tools/dl/models/stone_fire_pit",
+  "albedo": "stone_fire_pit_diff_2k.jpg",
+  "normal": "stone_fire_pit_nor_gl_2k.exr",
+  "rough": "stone_fire_pit_rough_2k.exr"
+ },
+ "treasure_chest": {
+  "dir": "Tools/dl/models/treasure_chest",
+  "albedo": "treasure_chest_diff_2k.jpg",
+  "normal": "treasure_chest_nor_gl_2k.exr",
+  "rough": "treasure_chest_rough_2k.exr",
+  "metal": "treasure_chest_metal_2k.exr"
+ },
+ "tree_stump_01": {
+  "dir": "Tools/dl/models/tree_stump_01",
+  "albedo": "tree_stump_01_diff_2k.jpg",
+  "normal": "tree_stump_01_nor_gl_2k.exr",
+  "rough": "tree_stump_01_rough_2k.exr"
+ },
+ "tree_stump_02": {
+  "dir": "Tools/dl/models/tree_stump_02",
+  "albedo": "tree_stump_02_diff_2k.jpg",
+  "normal": "tree_stump_02_nor_gl_2k.exr",
+  "rough": "tree_stump_02_rough_2k.exr"
+ },
+ "wine_barrel_01": {
+  "dir": "Tools/dl/models/wine_barrel_01",
+  "albedo": "wine_barrel_01_diff_2k.jpg",
+  "normal": "wine_barrel_01_nor_gl_2k.exr",
+  "rough": "wine_barrel_01_rough_2k.jpg",
+  "metal": "wine_barrel_01_metal_2k.exr"
+ },
+ "axe_03": {
+  "dir": "Tools/dl/models/wooden_axe_03",
+  "albedo": "wooden_axe_03_diff_2k.jpg",
+  "normal": "wooden_axe_03_nor_gl_2k.exr",
+  "rough": "wooden_axe_03_rough_2k.exr",
+  "metal": "wooden_axe_03_metal_2k.exr"
+ },
+ "wooden_barrels_01_barrel01": {
+  "dir": "Tools/dl/models/wooden_barrels_01",
+  "albedo": "wooden_barrels_01_barrel01_diff_2k.png",
+  "normal": "wooden_barrels_01_barrel01_nor_gl_2k.png",
+  "rough": "wooden_barrels_01_barrel01_rough_2k.png",
+  "metal": "wooden_barrels_01_barrel01_metal_2k.png"
+ },
+ "wooden_barrels_01_barrel02": {
+  "dir": "Tools/dl/models/wooden_barrels_01",
+  "albedo": "wooden_barrels_01_barrel02_diff_2k.png",
+  "normal": "wooden_barrels_01_barrel02_nor_gl_2k.png",
+  "rough": "wooden_barrels_01_barrel02_rough_2k.png",
+  "metal": "wooden_barrels_01_barrel02_metal_2k.png"
+ },
+ "wooden_barrels_01_pieces": {
+  "dir": "Tools/dl/models/wooden_barrels_01",
+  "albedo": "wooden_barrels_01_pieces_diff_2k.png",
+  "normal": "wooden_barrels_01_pieces_nor_gl_2k.png",
+  "rough": "wooden_barrels_01_pieces_rough_2k.png",
+  "metal": "wooden_barrels_01_pieces_metal_2k.png"
+ },
+ "wooden_bucket_01": {
+  "dir": "Tools/dl/models/wooden_bucket_01",
+  "albedo": "wooden_bucket_01_diff_2k.jpg",
+  "normal": "wooden_bucket_01_nor_gl_2k.exr",
+  "rough": "wooden_bucket_01_rough_2k.exr",
+  "metal": "wooden_bucket_01_metal_2k.exr"
+ },
+ "wooden_crate_01": {
+  "dir": "Tools/dl/models/wooden_crate_01",
+  "albedo": "wooden_crate_01_diff_2k.jpg",
+  "normal": "wooden_crate_01_nor_gl_2k.exr",
+  "rough": "wooden_crate_01_rough_2k.exr",
+  "metal": "wooden_crate_01_metal_2k.exr"
+ },
+ "wooden_crate_02": {
+  "dir": "Tools/dl/models/wooden_crate_02",
+  "albedo": "wooden_crate_02_diff_2k.jpg",
+  "normal": "wooden_crate_02_nor_gl_2k.exr",
+  "rough": "wooden_crate_02_rough_2k.exr",
+  "metal": "wooden_crate_02_metal_2k.exr"
+ },
+ "wooden_lantern_01": {
+  "dir": "Tools/dl/models/wooden_lantern_01",
+  "albedo": "wooden_lantern_01_diff_2k.jpg",
+  "normal": "wooden_lantern_01_nor_gl_2k.exr",
+  "rough": "wooden_lantern_01_rough_2k.exr",
+  "metal": "wooden_lantern_01_metal_2k.exr"
+ },
+ "wooden_lantern_01_glass": {
+  "dir": "Tools/dl/models/wooden_lantern_01",
+  "albedo": "wooden_lantern_01_glass_diff_2k.png",
+  "normal": "wooden_lantern_01_glass_nor_gl_2k.png",
+  "rough": "wooden_lantern_01_glass_rough_2k.png",
+  "metal": "wooden_lantern_01_glass_metal_2k.png",
+  "alpha": "wooden_lantern_01_glass_opacity_2k.png"
+ },
+ "fir_tree_01_bark": {
+  "dir": "Tools/dl/models/fir_tree_01",
+  "albedo": "fir_tree_01_bark_diff_2k.png",
+  "normal": "fir_tree_01_bark_nor_gl_2k.png",
+  "rough": "fir_tree_01_bark_rough_2k.png"
+ },
+ "fir_tree_01_dead_branches": {
+  "dir": "Tools/dl/models/fir_tree_01",
+  "albedo": "fir_tree_01_bark_diff_2k.png",
+  "normal": "fir_tree_01_bark_nor_gl_2k.png",
+  "rough": "fir_tree_01_bark_rough_2k.png"
+ },
+ "fir_tree_01_trunk_a": {
+  "dir": "Tools/dl/models/fir_tree_01",
+  "albedo": "fir_tree_01_bark_diff_2k.png",
+  "normal": "fir_tree_01_bark_nor_gl_2k.png",
+  "rough": "fir_tree_01_bark_rough_2k.png"
+ },
+ "fir_tree_01_trunk_b": {
+  "dir": "Tools/dl/models/fir_tree_01",
+  "albedo": "fir_tree_01_bark_diff_2k.png",
+  "normal": "fir_tree_01_bark_nor_gl_2k.png",
+  "rough": "fir_tree_01_bark_rough_2k.png"
+ },
+ "fir_tree_01_trunk_c": {
+  "dir": "Tools/dl/models/fir_tree_01",
+  "albedo": "fir_tree_01_trunk_c_diff_2k.png",
+  "normal": "fir_tree_01_trunk_c_nor_gl_2k.png",
+  "rough": "fir_tree_01_trunk_c_rough_2k.png"
+ },
+ "fir_tree_01_twig": {
+  "dir": "Tools/dl/models/fir_tree_01",
+  "albedo": "fir_tree_01_twig_diff_2k.png",
+  "normal": "fir_tree_01_twig_nor_gl_2k.png",
+  "rough": "fir_tree_01_twig_rough_2k.png",
+  "alpha": "fir_tree_01_twig_alpha_2k.png"
+ },
+ "grass_medium_01": {
+  "dir": "Tools/dl/models/grass_medium_01",
+  "albedo": "grass_medium_01_diff_2k.jpg",
+  "normal": "grass_medium_01_nor_gl_2k.exr",
+  "rough": "grass_medium_01_rough_2k.exr",
+  "alpha": "grass_medium_01_alpha_2k.png"
+ },
+ "dry_branches_medium_01": {
+  "dir": "Tools/dl/models/dry_branches_medium_01",
+  "albedo": "dry_branches_medium_01_diff_2k.jpg",
+  "normal": "dry_branches_medium_01_nor_gl_2k.exr",
+  "rough": "dry_branches_medium_01_rough_2k.exr"
+ }
+}
