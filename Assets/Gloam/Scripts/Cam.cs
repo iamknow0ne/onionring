@@ -2,7 +2,7 @@ using UnityEngine; using UnityEngine.InputSystem;
 namespace Gloam {
 public class Cam : MonoBehaviour { public static Cam I; public float yaw,pitch=12,dist=4.6f; float curD=4.6f,trauma,fov=52,kick; public Transform target; public Actor locked; Vector3 pivot,pv; Camera c; public Vector3 look; public float zoom=1; public bool free; public static float sens=1;
   Light fill; void Awake(){ I=this; c=GetComponent<Camera>(); var g=new GameObject("fill"); fill=g.AddComponent<Light>(); fill.type=LightType.Point; fill.range=10; fill.color=new Color(.80f,.88f,1f); var h=g.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>(); h.affectsVolumetric=false; fill.shapeRadius=.6f; }
-  void Fill(){ float n=1-Mathf.Sqrt(Sky.DayLight); fill.enabled=n>.02f; if(!fill.enabled) return; fill.transform.position=transform.position+Vector3.up*1.9f+transform.forward*1.2f-transform.right*1.1f; fill.GetComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>().intensity=n*1500; }
+  void Fill(){ float n=1-Mathf.Sqrt(Sky.DayLight); fill.enabled=n>.02f; if(!fill.enabled) return; fill.transform.position=transform.position+Vector3.up*1.9f+transform.forward*1.2f-transform.right*1.1f; fill.GetComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>().intensity=n*2300; }
   public static void Shake(float t){ if(I) I.trauma=Mathf.Clamp01(I.trauma+t); } public static void Kick(float k){ if(I) I.kick=k; }
   public void Snap(float y){ yaw=y; pitch=10; pivot=target.position+Vector3.up*1.5f; }
   void LateUpdate(){ if(!target||free){ Shader.SetGlobalVector("_GHero",Vector4.zero); return; } float dt=Time.unscaledDeltaTime; if(Game.I.play){ var m=Inp.Look()*sens; if(!locked){ yaw+=m.x; pitch=Mathf.Clamp(pitch-m.y,-38,68); } else { yaw+=m.x*.15f; } }

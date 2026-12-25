@@ -1,11 +1,24 @@
 # Gloamreach
 
-A third-person, souls-style roguelite on a snowbound island. Unity 6000.5.1f1, HDRP 17.5, macOS (Apple silicon). Work in progress.
+A third-person, souls-style roguelite on a snowbound island. Unity 6000.5.1f1, HDRP 17.5, macOS (Apple silicon).
 
 **Play the browser version (phone or desktop): https://iamknow0ne.github.io/onionring/** (source on the `gh-pages` branch)
 
+![Aurenoth, the last fight](docs/aurenoth.jpg)
+
 ## Play the Unity version
-Open the project in Unity, open `Assets/Gloam/Gloam.unity`, press Play. The island is built when the game starts.
+Open the project in Unity, open `Assets/Gloam/Gloam.unity`, press Play. The island is built when the game starts (about two seconds).
+
+Three days, three great foes, one last night. Each day the storm closes on an arena; explore, fight, open chests and swear vows before nightfall. A Wicklight brings you back once each day. Progress saves on its own and carries on from the menu.
+
+| | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Move, look | WASD, mouse | Sticks |
+| Light, heavy attack | Left, right click | RB, RT |
+| Dodge, sprint | Space, hold Shift | B, hold B |
+| Guard (tap to parry) | F | LB |
+| Art, ember (heal) | Q, R | LT, X |
+| Interact, lock on, map | E, Tab, M | Y, R3, View |
 
 ## What is in this repository
 Code, shaders, project settings, world data and the scripts that make the art. Large binaries are left out:
@@ -34,3 +47,6 @@ python3 Tools/mksg.py                   # shader graphs
 Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.py`, then `Dresser.All` and `Clips.Build`.
 
 Then in Unity run `Kit.Layers`, `Kit.Fx`, `Kit.Mats`, `Kit.Prefabs`, `Kit.Pipeline` and `Kit.Scene` (`Assets/Gloam/Editor/Kit.cs`).
+
+## Automated checks
+`Tools/u.py` drives the open editor (build, play, run code, take a still) through [MCP for Unity](https://github.com/CoplayDev/unity-mcp). `Tools/sim.sh warden 460` lets a bot play a whole expedition, `HitTest` measures which strikes land from how far, `KeyTest` presses the real keys, and `Tools/ms.sh` reports frame time.
