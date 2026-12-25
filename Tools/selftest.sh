@@ -1,0 +1,3 @@
+# selftest.sh: the packaged Mac app plays itself on throwaway saves -> /tmp/st
+cd "$(dirname "$0")/.."; S="$HOME/Library/Application Support/hostin/Gloamreach"; rm -f "$S/settings-test.json" "$S/gloamreach-test.json"; pgrep -f "Gloamreach.app/Contents/MacOS" >/dev/null && { echo "the game is already open"; exit 1; }
+rm -rf /tmp/st; mkdir /tmp/st; Builds/Mac/Gloamreach.app/Contents/MacOS/Gloamreach -selftest /tmp/st -screen-width 1600 -screen-height 900 -screen-fullscreen 0 -logFile /tmp/st/log.txt >/dev/null 2>&1 & P=$!; for i in $(seq 1 33); do sleep 5; kill -0 $P 2>/dev/null || break; done; cat /tmp/st/report.txt; echo "exceptions $(grep -c Exception /tmp/st/log.txt)"; grep "warmed" /tmp/st/log.txt; rm -f "$S/settings-test.json" "$S/gloamreach-test.json"

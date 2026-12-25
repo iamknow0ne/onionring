@@ -2,6 +2,7 @@ using UnityEngine; using System.Collections.Generic; using UnityEngine.Rendering
 namespace Gloam {
 public static class Gore { static Queue<GameObject> parts=new Queue<GameObject>(); static Material meat;
   static Material Meat{ get{ if(!meat) meat=Resources.Load<Material>("M/gore"); return meat; } }
+  public static void Clear(){ while(parts.Count>0){ var o=parts.Dequeue(); if(o) Object.Destroy(o); } }
   static void Keep(GameObject g,int max=70){ parts.Enqueue(g); while(parts.Count>max){ var o=parts.Dequeue(); if(o) Object.Destroy(o); } }
   // split the skinned mesh at a joint: the limb becomes a physics object, both ends get a torn cap
   public static void Sever(Actor a,Transform bone,Vector3 imp){ if(!a.body||a.lost.Contains(bone)) return; foreach(var l in a.lost) if(l&&bone.IsChildOf(l)) return; a.lost.Add(bone); var sk=a.body; var bones=sk.bones; int nb=bones.Length; var sub=new bool[nb]; for(int i=0;i<nb;i++) sub[i]=bones[i]&&bones[i].IsChildOf(bone); if(!a.own){ a.own=Object.Instantiate(sk.sharedMesh); sk.sharedMesh=a.own; } var me=a.own; var bw=me.boneWeights; int nv=bw.Length; var inL=new bool[nv]; var frac=new float[nv]; for(int i=0;i<nv;i++){ var w=bw[i]; float s=(sub[w.boneIndex0]?w.weight0:0)+(sub[w.boneIndex1]?w.weight1:0)+(sub[w.boneIndex2]?w.weight2:0)+(sub[w.boneIndex3]?w.weight3:0); frac[i]=s; inL[i]=s>.5f; }
