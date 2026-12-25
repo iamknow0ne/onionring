@@ -37,3 +37,5 @@ __pycache__/
 # Generated character meshes contain Asset Store geometry
 /Assets/Gloam/Art/Rigged/*.asset
 /Assets/Gloam/Resources/C/*.prefab
+/Assets/Gloam/Art/Gear/*.asset
+/Assets/Gloam/Resources/G/*.prefab
