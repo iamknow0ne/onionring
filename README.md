@@ -2,7 +2,9 @@
 
 A third-person, souls-style roguelite on a snowbound island. Unity 6000.5.1f1, HDRP 17.5, macOS (Apple silicon). Work in progress.
 
-## Play
+**Play the browser version (phone or desktop): https://iamknow0ne.github.io/onionring/** (source on the `gh-pages` branch)
+
+## Play the Unity version
 Open the project in Unity, open `Assets/Gloam/Gloam.unity`, press Play. The island is built when the game starts.
 
 ## What is in this repository
@@ -29,4 +31,6 @@ Tools/.venv/bin/python Tools/cards.py && Tools/.venv/bin/python Tools/proptex.py
 Tools/.venv/bin/python Tools/world.py   # heightmap, ground maps, placement
 python3 Tools/mksg.py                   # shader graphs
 ```
+Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.py`, then `Dresser.All` and `Clips.Build`.
+
 Then in Unity run `Kit.Layers`, `Kit.Fx`, `Kit.Mats`, `Kit.Prefabs`, `Kit.Pipeline` and `Kit.Scene` (`Assets/Gloam/Editor/Kit.cs`).

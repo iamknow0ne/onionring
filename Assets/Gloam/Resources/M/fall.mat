@@ -34,6 +34,7 @@ Material:
     - _Dst: 10
     - _Int: 1
     - _Lit: 0
+    - _LumA: 0
     - _Mode: 0
     - _Near: 0.5
     - _Soft: 0.6

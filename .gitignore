@@ -30,3 +30,10 @@ __pycache__/
 /Assets/Gloam/Resources/W/*.png
 /Assets/Gloam/Resources/W/height.bytes
 /Assets/Gloam/World/height.bytes
+
+# MCP for Unity, installed from github.com/CoplayDev/unity-mcp
+/Packages/com.coplaydev.unity-mcp/
+
+# Generated character meshes contain Asset Store geometry
+/Assets/Gloam/Art/Rigged/*.asset
+/Assets/Gloam/Resources/C/*.prefab

@@ -106,7 +106,7 @@ Material:
     - _RefractionModel: 0
     - _RenderQueueType: 1
     - _RequireSplitLighting: 0
-    - _Snow: 1
+    - _Snow: 0.8
     - _SrcBlend: 1
     - _StencilRef: 0
     - _StencilRefDepth: 0

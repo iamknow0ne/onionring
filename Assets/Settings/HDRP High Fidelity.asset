@@ -394,7 +394,7 @@ MonoBehaviour:
       minPercentage: 50
       dynResType: 0
       upsampleFilter: 3
-      forceResolution: 1
+      forceResolution: 0
       forcedPercentage: 62
       lowResTransparencyMinimumThreshold: 0
       rayTracingHalfResThreshold: 50

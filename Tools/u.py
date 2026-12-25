@@ -51,7 +51,7 @@ def play(w=6):
     n=os.path.getsize(LOG); cs('EditorApplication.isPlaying=true; return 1;'); e=time.time()+90
     while time.time()<e:
         f=open(LOG,'rb'); f.seek(n); x=f.read().decode('utf8','replace')
-        if 'world built in' in x: break
+        if 'world built in' in x or 'Exception' in x: break
         time.sleep(1)
     time.sleep(w); errs(n)
 def errs(n):

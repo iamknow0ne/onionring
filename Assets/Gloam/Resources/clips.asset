@@ -1,0 +1,381 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76901812b504b4af399edac90a9e8e29, type: 3}
+  m_Name: clips
+  m_EditorClassIdentifier: Assembly-CSharp::Gloam.ClipLib
+  clips:
+  - name: idle
+    clip: {fileID: 7804281696320516629, guid: 99ba2dab2137f0445992b3992d994bfe, type: 3}
+    speed: 0
+    win: []
+  - name: walkF
+    clip: {fileID: -370141452831569596, guid: e040b5e6a47bcb34c8f7028964671571, type: 3}
+    speed: 1.5379015
+    win: []
+  - name: walkB
+    clip: {fileID: -6486465647230439589, guid: e4bb0570435961b419cadb142d13df24, type: 3}
+    speed: 1.3722205
+    win: []
+  - name: walkL
+    clip: {fileID: -6773352644723371722, guid: f7ce2207da2427e4c82324e76c2cec1f, type: 3}
+    speed: 1.4466715
+    win: []
+  - name: walkR
+    clip: {fileID: -1547394233296780762, guid: d68d3fb9f766fda44b54d7422b8d5462, type: 3}
+    speed: 1.4398472
+    win: []
+  - name: runF
+    clip: {fileID: -6848113619949682186, guid: 77cbe76379436db42afc0e47ff625926, type: 3}
+    speed: 4.406896
+    win: []
+  - name: runB
+    clip: {fileID: 4652405258948259123, guid: 59100aaa8ef773344b3f4d9dcbf02f30, type: 3}
+    speed: 2.6615272
+    win: []
+  - name: runL
+    clip: {fileID: -5303603398493974716, guid: 9b3ba34966fe7f245bb196ef786aca19, type: 3}
+    speed: 3.1292691
+    win: []
+  - name: runR
+    clip: {fileID: 5347449113087073954, guid: 1bccf959ce389ef459ee2fff8d6f6bf6, type: 3}
+    speed: 3.1162105
+    win: []
+  - name: sprint
+    clip: {fileID: 5472839068072282397, guid: 8095384f3cbcfe54093c39e806abc290, type: 3}
+    speed: 5.457455
+    win: []
+  - name: crouch
+    clip: {fileID: -595300085847744924, guid: fa9977cfde8c9ee4ab914acbdb43cde5, type: 3}
+    speed: 0
+    win: []
+  - name: crouchF
+    clip: {fileID: 4452715372521783083, guid: 3bb423d3c0b25134f8a544d95cf09ea3, type: 3}
+    speed: 1.264692
+    win: []
+  - name: back
+    clip: {fileID: 7361425867615798983, guid: b178c30ab0c61314da2951d30369e27e, type: 3}
+    speed: 1.889809
+    win: []
+  - name: a1
+    clip: {fileID: 2325089928583051239, guid: be4606ee5d454f446b1c3fd6a27e75b5, type: 3}
+    speed: 0.87861764
+    win:
+    - {x: 0.46666667, y: 0.56666666}
+  - name: a2
+    clip: {fileID: 4620549596321508458, guid: 4f498dbb49170ba40ae31c97f607f403, type: 3}
+    speed: 0.4674146
+    win:
+    - {x: 0.85, y: 0.96666664}
+  - name: a3
+    clip: {fileID: -2752935217625242881, guid: 7214e71ba135aa7428378b5ee5eea8d9, type: 3}
+    speed: 0.58641785
+    win:
+    - {x: 0.6166667, y: 0.75}
+  - name: b1
+    clip: {fileID: 7245417250056673891, guid: 6128f1872f8e4044f8b5e057ab1e0289, type: 3}
+    speed: 0.47786614
+    win:
+    - {x: 1.15, y: 1.3166667}
+  - name: b2
+    clip: {fileID: -5239087387508573575, guid: 198601327e5c05d43975fcd875a0d9c7, type: 3}
+    speed: 0.81519884
+    win:
+    - {x: 0.53333336, y: 0.8333333}
+  - name: b3
+    clip: {fileID: -5476243507799159532, guid: ac296747f46c9c14c9214a0d6099d6d4, type: 3}
+    speed: 0.78750044
+    win:
+    - {x: 0.95, y: 1.05}
+  - name: block
+    clip: {fileID: -8983924037020874833, guid: 9471e1352a65bd74b9c9a6974a3a9cfb, type: 3}
+    speed: 0
+    win: []
+  - name: blockhit
+    clip: {fileID: -5427088462775623936, guid: 7a45336a159ffea4c8dbca04fd4eb6e6, type: 3}
+    speed: 0.0000015249103
+    win: []
+  - name: hitbig
+    clip: {fileID: -7081366064800193788, guid: fea69a6598fcfea439ea384cbf04c7f1, type: 3}
+    speed: 0.62043446
+    win: []
+  - name: hit
+    clip: {fileID: -379998487791383941, guid: 542aee31f3000ee4095be9a612acd2a3, type: 3}
+    speed: 0.0000013239403
+    win: []
+  - name: bowA
+    clip: {fileID: -8143421071678012851, guid: a3b3ff94a9d28c24b909c1a18fab281c, type: 3}
+    speed: 0
+    win:
+    - {x: 1.2, y: 1.3166667}
+  - name: bowB
+    clip: {fileID: -7954768981731889264, guid: c6204aee13b1bc845ad8859efad28955, type: 3}
+    speed: 0
+    win:
+    - {x: 0.73333335, y: 0.81666666}
+    - {x: 1.1833333, y: 1.3666667}
+  - name: bowidle
+    clip: {fileID: 6836563127765106943, guid: a78b0af770162f745bb80a71a9b814c9, type: 3}
+    speed: 0
+    win: []
+  - name: leap
+    clip: {fileID: -1102444477664238647, guid: b372444bca46fee4f845fcc1e3f1a218, type: 3}
+    speed: 1.3215659
+    win:
+    - {x: 0.68333334, y: 0.9166667}
+  - name: smash
+    clip: {fileID: 1109091590377655818, guid: 7eb76ba67c7c3144a86cdaca75aaa02d, type: 3}
+    speed: 0.85573417
+    win:
+    - {x: 0.35, y: 0.6}
+  - name: act1
+    clip: {fileID: -6863707987208230174, guid: 470a0c4df84387d468180a9c4cbbbf1e, type: 3}
+    speed: 0
+    win: []
+  - name: act2
+    clip: {fileID: 2897361260666116133, guid: 4d22ce5a2cbb72949956f4dbefe4035b, type: 3}
+    speed: 0
+    win: []
+  - name: act3
+    clip: {fileID: -4286565773015259570, guid: 9f81a7f32a13c8d4cbf2ce177e04afa7, type: 3}
+    speed: 0
+    win: []
+  - name: talk
+    clip: {fileID: -5572525269873154919, guid: 80677d8fb56d4c44aa8104eaf0864d8b, type: 3}
+    speed: 0
+    win: []
+  - name: k1r
+    clip: {fileID: 3094330708855449807, guid: ef751e951ed91ed4fbc94d82726c9eed, type: 3}
+    speed: 0
+    win:
+    - {x: 0.28333333, y: 0.31666666}
+  - name: k1l
+    clip: {fileID: 3094330708855449807, guid: fcae9c41b8da9dc46974f5351a44bb66, type: 3}
+    speed: 0
+    win:
+    - {x: 0.28333333, y: 0.31666666}
+  - name: k2
+    clip: {fileID: 3094330708855449807, guid: a3b2bd75dc433e742844e9c7e0ecb01e, type: 3}
+    speed: 0
+    win:
+    - {x: 0.55, y: 0.6}
+  - name: kpole
+    clip: {fileID: 3094330708855449807, guid: 04d7996e4b80c684a97630c930541aff, type: 3}
+    speed: 0
+    win:
+    - {x: 0.36666667, y: 0.41666666}
+  - name: kshield
+    clip: {fileID: 3094330708855449807, guid: 39df77266a31a2547b7cc6c67a54a62c, type: 3}
+    speed: 0
+    win:
+    - {x: 0.05, y: 0.1}
+    - {x: 0.23333333, y: 0.38333333}
+  - name: idle2
+    clip: {fileID: 3094330708855449807, guid: ce335e3672a166b4294bc9de4004a190, type: 3}
+    speed: 0
+    win: []
+  - name: idlepole
+    clip: {fileID: 3094330708855449807, guid: ba910604ba8bc7941bbd1905f1dcc09e, type: 3}
+    speed: 0
+    win: []
+  - name: idle1
+    clip: {fileID: 3094330708855449807, guid: d4532f1415d75034a8a42ade4be07f5c, type: 3}
+    speed: 0
+    win: []
+  - name: relax
+    clip: {fileID: -2576967968662016515, guid: 56fd86b76fc74d24d83522069f5deb9b, type: 3}
+    speed: 0
+    win: []
+  - name: dmg
+    clip: {fileID: 3094330708855449807, guid: e191b1e6013333f4f8fcf7db4018a4d2, type: 3}
+    speed: 0
+    win: []
+  - name: death
+    clip: {fileID: -6298473264308222846, guid: 467a90ea10589e644a7cd6578adc8fb7, type: 3}
+    speed: 0
+    win: []
+  - name: fall
+    clip: {fileID: 8908273484855622883, guid: 1455f282db7117d419994bb5c5f3acc2, type: 3}
+    speed: 0
+    win: []
+  - name: land
+    clip: {fileID: 3094330708855449807, guid: c969c57136eab8b48b882fdc45e975c4, type: 3}
+    speed: 0
+    win: []
+  - name: jump
+    clip: {fileID: 3094330708855449807, guid: b1844fbe628f5bf4ab29e6c68912a708, type: 3}
+    speed: 0
+    win: []
+  - name: kwalkF
+    clip: {fileID: 3094330708855449807, guid: c133e3c197c12e04a9dd23bd0966910f, type: 3}
+    speed: 1.8976876
+    win: []
+  - name: kwalkB
+    clip: {fileID: 3094330708855449807, guid: f1f1135ca9cfa8c47bf81718bb0d6873, type: 3}
+    speed: 1.8976876
+    win: []
+  - name: kwalkL
+    clip: {fileID: 3094330708855449807, guid: b702e254d5e77904da0429cfcbc77709, type: 3}
+    speed: 1.8976876
+    win: []
+  - name: kwalkR
+    clip: {fileID: 3094330708855449807, guid: 2cd37dc84c089ac4981cd6d36abd33eb, type: 3}
+    speed: 1.8976876
+    win: []
+  - name: krunF
+    clip: {fileID: 3094330708855449807, guid: 6deac83e30d8acd4cbb8c7d8a11545bd, type: 3}
+    speed: 3.7953746
+    win: []
+  - name: krunB
+    clip: {fileID: 3094330708855449807, guid: a8e6c7cf678a13541a726c2ae9ec00e3, type: 3}
+    speed: 3.7953746
+    win: []
+  - name: krunL
+    clip: {fileID: 3094330708855449807, guid: 8345db46ec1fd9246874dfd961c7acec, type: 3}
+    speed: 3.7953746
+    win: []
+  - name: krunR
+    clip: {fileID: 3094330708855449807, guid: a333b7b43cbe387438f463c8b67a349c, type: 3}
+    speed: 3.7953746
+    win: []
+  - name: ksprint
+    clip: {fileID: 3094330708855449807, guid: cf78dc5ec3b949d47839771b740e655a, type: 3}
+    speed: 5.6930633
+    win: []
+  - name: zidle
+    clip: {fileID: -6257440219318784398, guid: 0d6373858f853604b960cf84b7d3dfbf, type: 3}
+    speed: 0
+    win: []
+  - name: zwalk
+    clip: {fileID: -6257440219318784398, guid: 165698eac7ca81041ad603fc5a3afa55, type: 3}
+    speed: 0.26593924
+    win: []
+  - name: zwalk1
+    clip: {fileID: -6257440219318784398, guid: 3fa7045af54b82c47852949257d136c7, type: 3}
+    speed: 0.27498752
+    win: []
+  - name: zrun
+    clip: {fileID: -6257440219318784398, guid: 79969b20b5ba62e499ee433a4dd38701, type: 3}
+    speed: 3.7001631
+    win: []
+  - name: zattack
+    clip: {fileID: -6257440219318784398, guid: 631762b9a30b33a42836730a6b37d13f, type: 3}
+    speed: 0
+    win:
+    - {x: 0.016666668, y: 0.18333334}
+    - {x: 0.45, y: 0.68333334}
+  - name: fallB
+    clip: {fileID: 1827226128182048838, guid: 857241dcf6bb2ea45a0b3f46d78f44b5, type: 3}
+    speed: 0
+    win: []
+  - name: fallF
+    clip: {fileID: 1827226128182048838, guid: d870b4f0cba458640b29cda304d40186, type: 3}
+    speed: 0
+    win: []
+  - name: midle
+    clip: {fileID: 1827226128182048838, guid: 5e9c7b53cee4eec47a9e0381343a0e25, type: 3}
+    speed: 0
+    win: []
+  - name: midle2
+    clip: {fileID: 1827226128182048838, guid: da55196356751584bb2e69d01c918827, type: 3}
+    speed: 0
+    win: []
+  - name: mwalk
+    clip: {fileID: 1827226128182048838, guid: 073100417d4c0c84295a324ade734c85, type: 3}
+    speed: 1.2544545
+    win: []
+  - name: mwalk3
+    clip: {fileID: 1827226128182048838, guid: 18e93cd562dad0d4790bc079248ed680, type: 3}
+    speed: 0.99596924
+    win: []
+  - name: mback
+    clip: {fileID: 1827226128182048838, guid: 27a7ca4bd7fbbf642834bfd73a017a78, type: 3}
+    speed: 0
+    win: []
+  - name: mL
+    clip: {fileID: 1827226128182048838, guid: 3b09da250a83cc44b83ce035c188361a, type: 3}
+    speed: 0
+    win: []
+  - name: mR
+    clip: {fileID: 1827226128182048838, guid: 9a320940b60115f4dac0ebb96a856bd2, type: 3}
+    speed: 0
+    win: []
+  - name: mrun
+    clip: {fileID: 1827226128182048838, guid: 8e15e99fbaa2efe469d00f7c9a7aeac0, type: 3}
+    speed: 2.8500428
+    win: []
+  - name: mrun2
+    clip: {fileID: 1827226128182048838, guid: a3dac22e1b8039446a8cdf7b41bf2118, type: 3}
+    speed: 3.431128
+    win: []
+  - name: ma1
+    clip: {fileID: 7400000, guid: f79914c57a551874ea2cd694cfc58c72, type: 3}
+    speed: 0
+    win:
+    - {x: 0.36666667, y: 0.6}
+  - name: ma2
+    clip: {fileID: 7400000, guid: af515c54dfd377849bb96c40962eeb8b, type: 3}
+    speed: 0
+    win:
+    - {x: 0.7, y: 1.0333333}
+    - {x: 1.3833333, y: 1.8666667}
+  - name: ma3
+    clip: {fileID: 7400000, guid: 430663b558d1d8445aca7f868fd8f51a, type: 3}
+    speed: 0
+    win:
+    - {x: 0.8333333, y: 1.0833334}
+    - {x: 1.3166667, y: 1.45}
+  - name: ma4
+    clip: {fileID: 7400000, guid: c2793b9080e32b84bac6f2a1982d7de8, type: 3}
+    speed: 0
+    win:
+    - {x: 1.0333333, y: 1.35}
+    - {x: 2.1, y: 2.1333334}
+  - name: ma5
+    clip: {fileID: 7400000, guid: 92d174157c122a642868268ac09d6ee8, type: 3}
+    speed: 0
+    win:
+    - {x: 1.1, y: 1.3}
+    - {x: 1.5666667, y: 1.6}
+  - name: mhit
+    clip: {fileID: 7400000, guid: be93d5210f8f3df459fa596215107c11, type: 3}
+    speed: 0
+    win: []
+  - name: mhit2
+    clip: {fileID: 7400000, guid: d4fb685ebfa1a5440875703d93f390fc, type: 3}
+    speed: 0
+    win: []
+  - name: mhit3
+    clip: {fileID: 7400000, guid: 7c65a848841fbe84aaed5ae32522cf87, type: 3}
+    speed: 0
+    win: []
+  - name: mdeath
+    clip: {fileID: 7400000, guid: c1fab1f73c368b0499af28bc4aa0c3df, type: 3}
+    speed: 0
+    win: []
+  - name: mdeath2
+    clip: {fileID: 7400000, guid: 2dfbd38212f98ea47915ec0cdcf68120, type: 3}
+    speed: 0
+    win: []
+  - name: mdeath3
+    clip: {fileID: 7400000, guid: acad1f31035032a428c9c1d2366d94d7, type: 3}
+    speed: 0
+    win: []
+  - name: mrage
+    clip: {fileID: 7400000, guid: 7d661cbfd98940f4b9a21987a9671dfb, type: 3}
+    speed: 0
+    win: []
+  - name: mjump
+    clip: {fileID: 7400000, guid: 76c645383058c404ab9cea8478fecd5b, type: 3}
+    speed: 0
+    win:
+    - {x: 1.0333333, y: 1.1}
+    - {x: 1.8, y: 1.9}
