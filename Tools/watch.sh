@@ -1,0 +1,4 @@
+# watch.sh <seconds>: follow a bot run already under way
+L=$(wc -l < /tmp/gloam_editor.log | tr -d " "); N=$(grep -cE "^EV (WIN|death)" /tmp/gloam_editor.log)
+for i in $(seq 1 $(($1/4))); do sleep 4; [ $(grep -cE "^EV (WIN|death)" /tmp/gloam_editor.log) -gt $N ] && break; done
+python3 Tools/u.py cs 'var p=Gloam.Player.I; var g=Gloam.Game.I; string v=""; foreach(var k in p.vow) v+=k.Key+k.Value+" "; return p.cls.id+" day "+g.day+" hour "+g.hour.ToString("0.0")+" lvl "+p.level+" hp "+(int)p.hp+"/"+(int)p.maxHp+" kills "+g.meta.kills+" broken "+Gloam.Break.broken+" phase "+g.phase+" mode "+g.mode+" fps "+(1/Time.unscaledDeltaTime).ToString("0")+" shards "+p.shards+" wp "+p.W.Name+(p.wp[1]!=null?" / "+p.wp[1].Name:"")+" vows "+v;'; tail -n +$L /tmp/gloam_editor.log | grep "^EV\|^BOT" | cut -c1-230 | tail -${2:-30}; tail -n +$L /tmp/gloam_editor.log | grep -E "Exception" -A3 | sort | uniq -c | sort -rn | head -8 | cut -c1-220

@@ -59,10 +59,16 @@ def build():
         if cs('return EditorUtility.scriptCompilationFailed.ToString();')!='False': x=open(LOG,'rb').read().decode('utf8','replace'); print('TIMEOUT',*sorted(set(re.findall(r'.*error CS.*',x)[-4:])),sep='\n'); return False
     time.sleep(1.5); ready(); x=open(LOG,'rb').read()[n:].decode('utf8','replace'); er=sorted(set(re.findall(r'.*error CS.*|.*Shader error.*|Shader Graph at .*error.*',x))); print('ERRORS\n'+'\n'.join(e[:260] for e in er[:14]) if er else 'compiled ok %s'%[k for k,_ in need]); er or json.dump(cur,open('/tmp/gloam_hash.json','w')); return not er
 def play(w=6):
+    if cs('return EditorApplication.isPlaying.ToString();')=='True': cs('EditorApplication.isPlaying=false; return 1;'); time.sleep(2); ready()
     open('Temp/gloam_test','w').write('1'); n=os.path.getsize(LOG); cs('EditorApplication.isPlaying=true; return 1;'); e=time.time()+90
     while time.time()<e:
         f=open(LOG,'rb'); f.seek(n); x=f.read().decode('utf8','replace')
         if 'world built in' in x or 'Exception' in x: break
+        time.sleep(1)
+    while time.time()<e:
+        try:
+            if cs('return Gloam.Game.I?Gloam.Game.I.mode:"";',10)=='hub': break
+        except Exception: pass
         time.sleep(1)
     time.sleep(w); errs(n)
 def errs(n):

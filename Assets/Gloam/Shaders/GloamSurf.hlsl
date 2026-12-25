@@ -110,14 +110,14 @@ void SurfTerrain_float(float3 POS,float3 NRM,float4 UV,float Dummy,out float3 oA
  float4 tr=gtrail(POS); float2 dx=ddx(POS.xz),dy=ddy(POS.xz);
  // cover varies with the weather: fresh snow is blended over the ground layers
  float cover=saturate(ax.r*_GClimate.x*1.25+(gf2(POS.xz*.21)-.5)*.7*(1-abs(ax.r*2-1))); cover=lerp(cover,cover*.12,saturate(tr.r*1.35-.25)); float g=0; int j;
- for(j=1;j<8;j++) g+=w[j]; w[0]=0; float inv=(1-0)/max(g,1e-3); for(j=1;j<8;j++) w[j]*=inv;
+ for(j=1;j<8;j++) g+=w[j]; w[0]=0; float inv=(1-0)/max(g,1e-3); for(j=1;j<8;j++) w[j]*=inv; { float st=smoothstep(.76,.58,gN.y+(gn2(POS.xz*.7+POS.y*.4)-.5)*.10); for(j=1;j<8;j++) w[j]*=1-st; w[2]+=st; }
  float3 c=0,n=0; float4 m=0; float tw=0,mx=0; GL L[4]; float W[4]; int cnt=0;
  [loop] for(j=1;j<8&&cnt<3;j++) if(w[j]>.09){ GL l; [branch] if(j==2) l=gcliff(2,POS,gN,GSC[2]); else l=glayer(j,POS,gN,GSC[j],dx*GSC[j],dy*GSC[j]); L[cnt]=l; W[cnt]=w[j]+l.m.b*.6*saturate(w[j]*4); mx=max(mx,W[cnt]); cnt++; }
  [loop] for(j=0;j<cnt;j++){ float b=max(W[j]-mx+.22,0); c+=L[j].c*b; n+=L[j].n*b; m+=L[j].m*b; tw+=b; }
  tw=max(tw,1e-4); c/=tw; n/=tw; m/=tw; float hgt=m.b;
  float wet=saturate(max(_GClimate.y,ax.g)+tr.r*.25*(1-cover)); c*=1-.5*wet; float sm=lerp(m.a,.9,wet*.75*(1-hgt*.6));
- float edge=smoothstep(.0,.30,cover*1.32-(hgt*.55+.12)-saturate((.72-gN.y)*2.4)); 
- [branch] if(edge>.004){ GL s=glayer(0,POS,gN,GSC[0],dx*GSC[0],dy*GSC[0]); GL s2=glayer(1,POS,gN,GSC[1],dx*GSC[1],dy*GSC[1]); float k=saturate(tr.r*1.6); float3 sc=lerp(s.c*1.12,s2.c*.98,.35+.4*k); sc=lerp(dot(sc,.333),sc,.55)*float3(.955,.985,1.03); sc=lerp(sc,sc*float3(.80,.86,.95),k*.55);
+ float edge=smoothstep(.0,.36,cover*1.30-(hgt*.30+.21)-saturate((.74-gN.y)*2.4))*smoothstep(.40,.58,gN.y); 
+ [branch] if(edge>.004){ GL s=glayer(0,POS,gN,GSC[0],dx*GSC[0],dy*GSC[0]); GL s2=glayer(1,POS,gN,GSC[1],dx*GSC[1],dy*GSC[1]); float k=saturate(tr.r*1.6); float3 sc=lerp(s.c*1.12,s2.c*.98,.35+.4*k); sc=lerp(dot(sc,.333),sc,.55)*float3(.955,.985,1.03); { float bl=gf2(POS.xz*.35); sc=lerp(float3(.79,.825,.875)*(.93+.14*bl),sc,.34+.22*bl); } sc=lerp(sc,sc*float3(.80,.86,.95),k*.55);
   float dist=length(GetCameraRelativePositionWS(POS)); float sp=step(.9955,gh2(floor(POS.xz*120)))*saturate(1-dist/22); c=lerp(c,min(sc,.93),edge); n=lerp(n,float3(s.n.xy*.8+s2.n.xy*.75,1),edge); sm=lerp(sm,.22+.12*s2.m.a+sp*.6,edge); m.g=lerp(m.g,1,edge*.75); }
  // pressed-in tracks: slope of the trail map becomes a normal
  float e=.045; float2 tg=float2(gtrail(POS+float3(e,0,0)).r-gtrail(POS-float3(e,0,0)).r,gtrail(POS+float3(0,0,e)).r-gtrail(POS-float3(0,0,e)).r)*(1.1*ax.r*_GClimate.x+.25);

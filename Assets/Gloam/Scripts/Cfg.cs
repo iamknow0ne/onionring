@@ -20,7 +20,7 @@ namespace Gloam {
 #if UNITY_EDITOR
     test=File.Exists("Temp/gloam_test");
 #endif
-    c=null; try{ var f=Save("settings"); if(File.Exists(f)) c=JsonUtility.FromJson<Cfg>(File.ReadAllText(f)); }catch(System.Exception e){ Debug.LogWarning("settings unreadable: "+e.Message); } if(c==null){ c=new Cfg(); c.Preset(Guess()); } }
+    c=null; try{ var f=Save("settings"); if(File.Exists(f)) c=JsonUtility.FromJson<Cfg>(File.ReadAllText(f)); }catch(System.Exception e){ Debug.LogWarning("settings unreadable: "+e.Message); } if(c==null){ c=new Cfg(); c.Preset(Guess()); int sh=Display.main.systemHeight; if(sh>1500) c.resMax=Mathf.Clamp(Mathf.Round(1440f/sh*20)/20,.5f,c.resMax); } }
   public static void Write(){ try{ File.WriteAllText(Save("settings"),JsonUtility.ToJson(c,true)); }catch(System.Exception e){ Debug.LogWarning("settings not saved: "+e.Message); } }
   static int Guess(){ int m=SystemInfo.graphicsMemorySize; return m>9000?2:m>5000?1:0; }
   public static readonly string[] PN={"Low","Medium","High","Ultra","Custom"};
