@@ -7,18 +7,35 @@ A third-person, souls-style roguelite on a snowbound island. Unity 6000.5.1f1, H
 ![Aurenoth, the last fight](docs/aurenoth.jpg)
 
 ## Play the Unity version
-Open the project in Unity, open `Assets/Gloam/Gloam.unity`, press Play. The island is built when the game starts (about two seconds).
+Open the project in Unity, open `Assets/Gloam/Gloam.unity`, press Play. The island is built when the game starts (about two seconds). To make standalone copies, run `Gloam.Ed.Build.Go("mac")`, `("win")` or `("linux")` from the editor; they land in `Builds/`.
 
-Three days, three great foes, one last night. Each day the storm closes on an arena; explore, fight, open chests and swear vows before nightfall. A Wicklight brings you back once each day. Progress saves on its own and carries on from the menu.
+Three days, three great foes, one last night. Each day the storm closes on an arena; explore, fight, open chests, close rifts and swear vows before nightfall. Progress saves on its own and carries on from the menu. A first run opens with a short film and a lesson at the landing; both can be skipped.
 
-| | Keyboard and mouse | Gamepad |
+| | Keyboard and mouse | DualSense |
 |---|---|---|
 | Move, look | WASD, mouse | Sticks |
-| Light, heavy attack | Left, right click | RB, RT |
-| Dodge, sprint | Space, hold Shift | B, hold B |
-| Guard (tap to parry) | F | LB |
-| Art, ember (heal) | Q, R | LT, X |
-| Interact, lock on, map | E, Tab, M | Y, R3, View |
+| Light attack; heavy (hold to charge) | Left; right click | R1; R2 |
+| Dodge; sprint | Space; hold Shift | Circle; hold Circle |
+| Jump (attack to plunge); crouch | C; Left Ctrl | Cross; L3 |
+| Guard (tap to parry) | F | L1 |
+| Weapon art | Q | L2 |
+| Heal; throw; next throwable | R; G; T | D-pad up; Square; D-pad down |
+| Swap weapon; coat it | X; Z | D-pad right; D-pad left |
+| Interact; lock on; map | E; Tab; M | Triangle; R3; touchpad |
+
+Everything can be remapped in Settings.
+
+## What the island does
+- **Fire** spreads through grass and timber, sets off pitch, boils water to steam, melts lake ice and frees the frozen.
+- **Frost** slows, then freezes; a heavy blow shatters what is frozen. It puts out fires, closes holes in the ice and lays floes on the sea.
+- **Water** puts fires out, and makes the next frost or lightning worse. Rain counts.
+- **Lightning** jumps between anything wet, and strikes on its own in a thunderstorm.
+- Walls, trees, barrels, carts and the ground itself break.
+
+Twelve weapons, each with its own swings, art, hit-stop, camera kick, rumble and trigger resistance. Vows, resins, throwables, a trader, rifts, falling stars, stealth and travel between lit Wicklights.
+
+## Settings
+Graphics (four presets, or every part by hand, with a resolution scale that holds a target frame rate), display, sound, mouse and controller, remapping, accessibility (text size, colour blindness, high contrast, shake, flashes, captions, aim assist, game speed), difficulty (three presets or your own balance), and a Debug page for testing builds: god mode, no cooldowns, one-blow kills, stopped clock, free camera, travel anywhere, any great foe, day, hour, weather, level, class, weapon, vow, foe or scene.
 
 ## What is in this repository
 Code, shaders, project settings, world data and the scripts that make the art. Large binaries are left out:
@@ -40,8 +57,13 @@ $B -b --factory-startup -P Tools/bl_props.py
 $B -b --factory-startup -P Tools/bl_fir.py
 $B -b --factory-startup -P Tools/bl_grass.py
 $B -b --factory-startup -P Tools/bl_ruins.py
+$B -b --factory-startup -P Tools/bl_star.py
+$B -b --factory-startup -P Tools/bl_arms.py
+Tools/.venv/bin/python Tools/icetex.py
 Tools/.venv/bin/python Tools/cards.py && Tools/.venv/bin/python Tools/proptex.py
 Tools/.venv/bin/python Tools/world.py   # heightmap, ground maps, placement
+Tools/.venv/bin/python Tools/roads.py   # bench the steep roads so they can be walked
+Tools/.venv/bin/python Tools/sfx.py && Tools/.venv/bin/python Tools/sfx2.py
 python3 Tools/mksg.py                   # shader graphs
 ```
 Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.py`, then `Dresser.All` and `Clips.Build`.
@@ -49,4 +71,4 @@ Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.p
 Then in Unity run `Kit.Layers`, `Kit.Fx`, `Kit.Mats`, `Kit.Prefabs`, `Kit.Pipeline` and `Kit.Scene` (`Assets/Gloam/Editor/Kit.cs`).
 
 ## Automated checks
-`Tools/u.py` drives the open editor (build, play, run code, take a still) through [MCP for Unity](https://github.com/CoplayDev/unity-mcp). `Tools/sim.sh warden 460` lets a bot play a whole expedition, `HitTest` measures which strikes land from how far, `KeyTest` presses the real keys, and `Tools/ms.sh` reports frame time.
+`Tools/u.py` drives the open editor (build, play, run code, take a still) through [MCP for Unity](https://github.com/CoplayDev/unity-mcp). `Tools/sim.sh warden 460` lets a bot play a whole expedition, `HitTest` measures which strikes land from how far, `KeyTest` presses the real keys, `Tools/tut.sh` follows the lesson, `Tools/hits.sh` tests every weapon, `Tools/navcheck.sh` walks every road and `Tools/ms.sh` reports frame time.

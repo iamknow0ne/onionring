@@ -1,0 +1,6 @@
+python3 Tools/u.py cs 'Gloam.Sky.I.hour=Gloam.Game.I.hour=19.4f; Gloam.Inp.bot=true; Gloam.Game.I.meta=new Gloam.Meta(); Gloam.Game.I.Begin(); Gloam.Dbg.clock=true; Gloam.Dbg.god=true; return 1;'; sleep 3; python3 Tools/u.py cs 'Gloam.Sky.I.hour=Gloam.Game.I.hour=19.2f; Gloam.Cam.I.free=true; var s=Gloam.World.I.star.position; var c=Camera.main; c.transform.position=s+new Vector3(30,-34,-78); c.transform.rotation=Quaternion.LookRotation(s+new Vector3(0,-3,0)-c.transform.position); c.fieldOfView=48; foreach(var q in UnityEngine.Object.FindObjectsByType<Canvas>()) q.enabled=false; return 1;' ; sleep 5; python3 Tools/u.py cs 'ScreenCapture.CaptureScreenshot("Captures/icon0.png"); return 1;'; sleep 2; Tools/.venv/bin/python - <<'P'
+import cv2,numpy as np
+a=cv2.imread('Captures/icon0.png').astype('f4'); h,w=a.shape[:2]; s=min(h,w); a=a[(h-s)//2:(h+s)//2,(w-s)//2:(w+s)//2]; a=cv2.resize(a,(1024,1024),interpolation=cv2.INTER_AREA)
+y,x=np.mgrid[0:1024,0:1024]; q=np.maximum(np.abs(x-511.5)-(412-185),0); r=np.maximum(np.abs(y-511.5)-(412-185),0); d=np.hypot(q,r)-185; al=np.clip(.5-d,0,1); v=np.hypot(x-511.5,y-511.5)/600; a*=(1-.4*v**2)[...,None]
+cv2.imwrite('Assets/Gloam/Art/icon.png',np.dstack([a,al*255]).astype('u1')); cv2.imwrite('Captures/icon.jpg',cv2.resize((a*al[...,None]+(1-al[...,None])*230).astype('u1'),(512,512)))
+P
