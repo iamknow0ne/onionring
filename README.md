@@ -10,7 +10,8 @@ A third-person, souls-style roguelite on a snowbound island. Unity 6000.5.1f1, H
 |---|---|
 | ![Vael](docs/vael.jpg) | ![Fire in the snow](docs/fire.jpg) |
 | ![The drowned lake at dusk](docs/lake.jpg) | ![A camp on day two](docs/camp.jpg) |
-| ![Under the mountain](docs/cliffs.jpg) | ![The satchel](docs/satchel.jpg) |
+| ![In the saddle](docs/horse.jpg) | ![The satchel](docs/satchel.jpg) |
+| ![Under the mountain](docs/cliffs.jpg) | ![The skill tree](docs/skills.jpg) |
 
 ## Play the Unity version
 Open the project in Unity, open `Assets/Gloam/Gloam.unity`, press Play. The island is built when the game starts (about two seconds). To make standalone copies, run `Gloam.Ed.Build.Go("mac")`, `("win")` or `("linux")` from the editor; they land in `Builds/`.
@@ -28,7 +29,8 @@ Three days, three great foes, one last night. Each day the storm closes on an ar
 | Heal; throw; next throwable | R; G; T | D-pad up; Square; D-pad down |
 | Swap weapon; coat it | X; Z | D-pad right; D-pad left |
 | Interact; lock on; map | E; Tab; M | Triangle; R3; touchpad |
-| Satchel (gear, items, vows) | I | Create |
+| Horse: call, mount, dismount | H | Hold Triangle |
+| Satchel (equipment, character, skill tree, carried) | I | Create |
 | Fine aim while drawing a bow or guarding | Mouse | Turn the controller |
 
 Everything can be remapped in Settings. If you ever get wedged between rocks, pause and choose Return to the road.
@@ -42,6 +44,14 @@ Everything can be remapped in Settings. If you ever get wedged between rocks, pa
 
 Twelve weapons, each with its own swings, art, hit-stop, camera kick, rumble and trigger resistance. Vows, resins, throwables, a trader, rifts, falling stars, stealth and travel between lit Wicklights.
 
+## Your horse, gear and builds
+- **Horse.** It comes when called, gallops on its own wind, jumps, tramples what it runs down, and grazes when you step off. Swing either side from the saddle, or loose arrows and spells ahead. Hurt it badly enough and it throws you.
+- **Equipment.** Two weapons, four pieces of armour and three charms. Armour shows on the body. It turns harm, adds poise and has weight: under a third of your limit dodges are quicker, over it you can't run. Finer pieces carry extra effects.
+- **Character.** Two points a level across Vigour, Endurance, Might, Finesse and Lore. Each weapon answers to some of them, graded S to D.
+- **Skill tree.** Five branches of six skills (blade, bulwark, shade, star, steed), learned with echoes. Every second level gives one and every great foe gives three. What you learn stays between runs.
+- **Builds.** Keep three sets of gear and change between them in one press.
+- **Tempering.** Break spare gear into shards, and spend them on weapons at a Wicklight.
+
 ## Settings
 Graphics (four presets, or every part by hand, with a resolution scale that holds a target frame rate), display, sound, mouse and controller, remapping, accessibility (text size, colour blindness, high contrast, shake, flashes, captions, aim assist, game speed), difficulty (three presets or your own balance), and a Debug page for testing builds: god mode, no cooldowns, one-blow kills, stopped clock, free camera, travel anywhere, any great foe, day, hour, weather, level, class, weapon, vow, foe or scene.
 
@@ -51,6 +61,7 @@ Code, shaders, project settings, world data and the scripts that make the art. L
 | Left out | Why | How to restore it |
 |---|---|---|
 | `Assets/ThirdParty` and `Art/Char` | Unity Asset Store packs; their licence doesn't allow sharing raw files | Download the packs in Unity's Package Manager, then `Tools/upk.py`, then `Tools/chartex.py` |
+| `Art/Gear`, `Resources/G` | Armour cut to the character from those packs | `Gloam.Ed.Dresser.Gear()` in the editor |
 | `Art/Tex`, `Art/PropTex`, `Art/Layers`, `Art/Models` | Generated from CC0 sources (Poly Haven) | Steps below |
 
 Asset Store packs used: DoubleL sword animations, Kevin Iglesias Human Animations, Adventure Character, MonsterMutant 7, Zombie, Free medieval weapons, Danvil Rusty Sword, Rocks and Boulders 2, Vefects Free Blood VFX, Unity Particle Pack, Hovl Studio Magic Effects.
@@ -75,9 +86,11 @@ Tools/.venv/bin/python Tools/roads.py   # bench the steep roads so they can be w
 Tools/.venv/bin/python Tools/sfx.py && Tools/.venv/bin/python Tools/sfx2.py
 python3 Tools/mksg.py                   # shader graphs
 ```
+Horse: `horse2.py` in Blender, `horsetex.py`, then `Gloam.Ed.Steed.Make()`. Charms: `Tools/.venv/bin/python Tools/charms.py`. Pictures of the armour: `Gloam.Ed.Icons.Gear()`. Hooves and the horse's voice: `Tools/sfx3.py`.
+
 Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.py`, then `Dresser.All` and `Clips.Build`.
 
 Then in Unity run `Kit.Layers`, `Kit.Fx`, `Kit.Mats`, `Kit.Prefabs`, `Kit.Pipeline` and `Kit.Scene` (`Assets/Gloam/Editor/Kit.cs`).
 
 ## Automated checks
-`Tools/u.py` drives the open editor (build, play, run code, take a still) through [MCP for Unity](https://github.com/CoplayDev/unity-mcp). `Tools/sim.sh warden 460` lets a bot play a whole expedition, `HitTest` measures which strikes land from how far, `KeyTest` presses the real keys, `Tools/tut.sh` follows the lesson, `Tools/hits.sh` tests every weapon, `PadTest` sends real rumble and trigger effects to a DualSense and reads back what its motion sensor and triggers report, `Tools/listen.sh` records the mix and measures it, `Tools/look.sh` and `Tools/cast.sh` picture the same places and characters each time, `Tools/navcheck.sh` walks every road and `Tools/ms.sh` reports frame time.
+`Tools/u.py` drives the open editor (build, play, run code, take a still) through [MCP for Unity](https://github.com/CoplayDev/unity-mcp). `Tools/sim.sh warden 460` lets a bot play a whole expedition, `HitTest` measures which strikes land from how far, `KeyTest` presses the real keys, `Tools/tut.sh` follows the lesson, `Tools/hits.sh` tests every weapon, `PadTest` sends real rumble and trigger effects to a DualSense and reads back what its motion sensor and triggers report, `Tools/listen.sh` records the mix and measures it, `Tools/look.sh` and `Tools/cast.sh` picture the same places and characters each time, `Tools/savetest.sh` loads a copy of a real save and saves it again, `Tools/screens.sh` pictures every menu page, `Tools/padhorse.sh` calls the horse from a make-believe controller, `Tools/navcheck.sh` walks every road and `Tools/ms.sh` reports frame time.
