@@ -22,7 +22,7 @@ for n,s0 in((420,3.2),(1500,1.6)):   # bubbles gather in lenses
             for ox in(-N,0,N): cv2.circle(m,(int((a[1]%N+ox)*8),int((a[0]%N+oy)*8)),int(s*8),float(r.uniform(.25,.75)),-1,cv2.LINE_AA,3)
     W=np.maximum(W,blur(m,.7)*.8)
 col=col*(1-W[...,None])+wht*W[...,None]
-d=fbm(1.75,2,400,1,2.6)+.12*fine; S=np.clip((d-.95)*2.6,0,1); S=S*S*(3-2*S); th=np.clip((d-.55)*1.5,0,1)*.22*np.clip(.5+.5*grit,0,1.4); T=np.clip(S+th,0,1)
+d=fbm(1.75,2,400,1,2.6)+.12*fine; S=np.clip((d-.95)*2.6,0,1); S=S*S*(3-2*S); th=np.clip((d-.55)*1.5,0,1)*.22*np.clip(.5+.5*grit,0,1.4); T=np.clip(S+th,0,1); S=S*0; T=T*0   # blown snow now comes from the shader, so it never repeats
 col=col*(1-T[...,None])+snow*(1+.035*grit[...,None])*T[...,None]; rough=rough*(1-T)+.82*T; hgt=hgt*(1-S)+(S*1.3+.10*fine*S+.05*grit*S)
 srgb=lambda x:np.where(x<.0031308,x*12.92,1.055*np.clip(x,1e-6,1)**(1/2.4)-.055)
 cv2.imwrite(O+'/lake_ice_albedo.png',(np.clip(srgb(np.clip(col,0,1)),0,1)[...,::-1]*255).astype('u1'))

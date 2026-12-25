@@ -88,8 +88,10 @@ for f in glob.glob(os.path.join(OUT,'..','..','..','Library/PackageCache/com.uni
 print('foliage profile',DP)
 open(f'{OUT}/GloamSurf.hlsl.meta','w').write(f'fileFormatVersion: 2\nguid: {GUID}\nShaderIncludeImporter:\n  externalObjects: {{}}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n')
 B=[('t','_Alb'),('t','_Nor',3),('t','_Msk'),('v4','_Tint',(1.,1.,1.,1.))]
-build('GloamProp',B+[('f','_Tile',1.0),('f','_Tri',0.0,(0,1)),('f','_Snow',1.0,(0,2)),('f','_Blood',0.0,(0,1)),('f','_Dis',0.0,(0,1)),('v4','_Glow',(0.,0.,0.,0.)),('f','_NStr',1.0),('v4','_Fx',(0.,0.,0.,0.))],['pos','nrm','tan','bit','uv','vc','opos','_Alb','_Nor','_Msk','_Tint','_Tile','_Tri','_Snow','_Blood','_Dis','_Glow','_NStr','_Fx'],'SurfProp',alpha=True,fade=True)
+build('GloamProp',B+[('f','_Tile',1.0),('f','_Tri',0.0,(0,1)),('f','_Snow',1.0,(0,2)),('f','_Blood',0.0,(0,1)),('f','_Dis',0.0,(0,1)),('v4','_Glow',(0.,0.,0.,0.)),('f','_NStr',1.0),('v4','_Fx',(0.,0.,0.,0.)),('v4','_Wear',(0.,0.,0.,-999.))],['pos','nrm','tan','bit','uv','vc','opos','_Alb','_Nor','_Msk','_Tint','_Tile','_Tri','_Snow','_Blood','_Dis','_Glow','_NStr','_Fx','_Wear'],'SurfProp',alpha=True,fade=True)
 build('GloamLeaf',B+[('f','_Snow',1.0,(0,2)),('f','_Sway',1.0),('f','_Dis',0.0,(0,1))],['pos','nrm','tan','bit','uv','vc','ff','_Alb','_Nor','_Msk','_Tint','_Snow','_Dis'],'SurfLeaf',['opos','onrm','vc','uv','_Sway'],'VertLeaf',alpha=True,double=True,fade=True,mat=(5,32))
 build('GloamTerrain',[('f','_Dummy',0.0)],['pos','nrm','uv','_Dummy'],'SurfTerrain',['pos','nrm','_Dummy'],'VertTerrain',tess=True,fade=True)
 
 build('GloamTerrainFar',[('f','_Dummy',0.0)],['pos','nrm','uv','_Dummy'],'SurfTerrain',fade=True)
+
+build('GloamIce',[('t','_Alb'),('t','_Nor',3),('t','_Msk')],['pos','nrm','uv','_Alb','_Nor','_Msk'],'SurfIce')
