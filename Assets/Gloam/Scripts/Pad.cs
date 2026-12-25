@@ -13,7 +13,11 @@ public struct Trig { public byte[] b; public string key;
   public static Trig Buzz(int from,int amp,int hz){ amp=Scale(amp); if(amp<1) return Off; uint z=0; int a=0; for(int i=from;i<10;i++){ z|=(uint)(amp-1)<<(3*i); a|=1<<i; } return N("z"+from+amp+hz,0x26,(byte)a,(byte)(a>>8),(byte)z,(byte)(z>>8),(byte)(z>>16),(byte)(z>>24),0,0,(byte)hz); }
   static int Scale(int f){ return Mathf.Clamp(Mathf.RoundToInt(f*Cfg.C.triggers),0,8); } }
 public class Pad : MonoBehaviour { public static Pad I; struct Fx1 { public float t,dur,lo,hi,atk; public int kind; } List<Fx1> l=new List<Fx1>(); float lo0,hi0; public Trig L=Trig.Off,R=Trig.Off; Trig Lt,Rt; float LtT,RtT; Color bar=new Color(.2f,.3f,.8f); byte[] last; float next,beat; int seq; Gamepad on; public static string state="no controller"; public static float Low,High; bool wasPad;
-  void Awake(){ I=this; }
+  // the controller's own motion sensor, in degrees a second, with its slow drift taken out
+  public static Vector2 Gyro; static Vector2 gAcc,gBias; static int gN; static float still; 
+  void Awake(){ I=this; InputSystem.onEvent+=Motion; } void OnDestroy(){ InputSystem.onEvent-=Motion; }
+  static unsafe void Motion(InputEventPtr e,InputDevice d){ if(Cfg.C.gyro==0||!(d is DualSenseGamepadHID)||!e.IsA<StateEvent>()) return; var s=StateEvent.From(e); int o=IsBT(d)?2:1; if(s->stateSizeInBytes<o+27) return; var p=(byte*)s->state; float gx=(short)(p[o+15]|p[o+16]<<8)*.061f,gy=(short)(p[o+17]|p[o+18]<<8)*.061f; if(Mathf.Abs(gx)>1900||Mathf.Abs(gy)>1900) return; gAcc+=new Vector2(-gy,gx); gN++; }
+  static void Turn(float dt){ if(gN>0){ var g=gAcc/gN; gAcc=Vector2.zero; gN=0; if((g-gBias).magnitude<3){ still+=dt; if(still>.4f) gBias=Vector2.Lerp(gBias,g,1-Mathf.Exp(-1.5f*dt)); } else still=0; var q=g-gBias; float m=q.magnitude; Gyro=m<.9f?Vector2.zero:q*Mathf.Clamp01((m-.9f)/2.2f); gIdle=0; } else if((gIdle+=dt)>.1f) Gyro=Vector2.zero; } static float gIdle;
   // kind 0: hit and fade, 1: swell, 2: tick, 3: rumble that wavers
   public static void Play(float low,float high,float dur,int kind=0,float delay=0){ if(I==null||Inp.bot||!Inp.pad||I.l.Count>12) return; I.l.Add(new Fx1{t=-delay,dur=dur,lo=low,hi=high,kind=kind}); }
   public static void Hold(float low,float high){ if(I){ I.lo0=Mathf.Max(I.lo0,low); I.hi0=Mathf.Max(I.hi0,high); } }
@@ -21,7 +25,7 @@ public class Pad : MonoBehaviour { public static Pad I; struct Fx1 { public floa
   public static void Kick(bool right,Trig t,float dur){ if(!I) return; if(right){ I.Rt=t; I.RtT=dur; } else { I.Lt=t; I.LtT=dur; } }
   public static void Set(Trig left,Trig right){ if(I){ I.L=left; I.R=right; } }
   public static void Light(Color c){ if(I) I.bar=c; }
-  void Update(){ float dt=Time.unscaledDeltaTime; float lo=lo0,hi=hi0; lo0=hi0=0; for(int i=l.Count-1;i>=0;i--){ var f=l[i]; f.t+=dt; if(f.t>=f.dur){ l.RemoveAt(i); continue; } l[i]=f; if(f.t<0) continue; float k=f.t/f.dur; float e=f.kind==0?Mathf.Pow(1-k,1.6f):f.kind==1?k*k:f.kind==2?1:(1-k)*(.55f+.45f*Mathf.Sin(f.t*47)); lo=Mathf.Max(lo,f.lo*e); hi=Mathf.Max(hi,f.hi*e); } float g=Cfg.C.haptics*(Game.I&&Game.I.mode=="pause"?0:1); Low=Mathf.Clamp01(lo*g); High=Mathf.Clamp01(hi*g); if((LtT-=dt)<0) Lt=default(Trig); if((RtT-=dt)<0) Rt=default(Trig);
+  void Update(){ float dt=Time.unscaledDeltaTime; Turn(dt); float lo=lo0,hi=hi0; lo0=hi0=0; for(int i=l.Count-1;i>=0;i--){ var f=l[i]; f.t+=dt; if(f.t>=f.dur){ l.RemoveAt(i); continue; } l[i]=f; if(f.t<0) continue; float k=f.t/f.dur; float e=f.kind==0?Mathf.Pow(1-k,1.6f):f.kind==1?k*k:f.kind==2?1:(1-k)*(.55f+.45f*Mathf.Sin(f.t*47)); lo=Mathf.Max(lo,f.lo*e); hi=Mathf.Max(hi,f.hi*e); } float g=Cfg.C.haptics*(Game.I&&Game.I.mode=="pause"?0:1); Low=Mathf.Clamp01(lo*g); High=Mathf.Clamp01(hi*g); if((LtT-=dt)<0) Lt=default(Trig); if((RtT-=dt)<0) Rt=default(Trig);
     var G=Gamepad.current; if(G!=on){ on=G; last=null; state=G==null?"no controller":G.displayName; } if(G==null) return; if((next-=dt)>0) return; next=.012f; var ds=G as DualSenseGamepadHID; if(ds==null){ G.SetMotorSpeeds(Low,High); return; }
 #if UNITY_EDITOR || UNITY_STANDALONE
     Send(ds,IsBT(ds));

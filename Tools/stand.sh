@@ -1,0 +1,2 @@
+# stand.sh: the fixed view used for measuring
+python3 Tools/u.py cs 'Gloam.Inp.bot=true; var g=Gloam.Game.I; g.meta=new Gloam.Meta(); g.Begin(); Gloam.Dbg.clock=true; Gloam.Dbg.god=true; Gloam.Dbg.blind=true; Gloam.Cfg.C.Preset(2); Gloam.Cfg.C.auto=false; Gloam.Cfg.C.resMin=Gloam.Cfg.C.resMax=1f; g.Apply(); g.SetWeather(1); Gloam.Sky.I.Snap(); Gloam.Sky.I.hour=g.hour=11; g.Warp(new Vector3(60,0,-180)); Gloam.Player.I.yaw=300; Gloam.Cam.I.Snap(300); return 1;' | grep -v "^1$"; sleep 5

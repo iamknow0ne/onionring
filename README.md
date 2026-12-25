@@ -9,6 +9,8 @@ A third-person, souls-style roguelite on a snowbound island. Unity 6000.5.1f1, H
 | | |
 |---|---|
 | ![Vael](docs/vael.jpg) | ![Fire in the snow](docs/fire.jpg) |
+| ![The drowned lake at dusk](docs/lake.jpg) | ![A camp on day two](docs/camp.jpg) |
+| ![Under the mountain](docs/cliffs.jpg) | ![The satchel](docs/satchel.jpg) |
 
 ## Play the Unity version
 Open the project in Unity, open `Assets/Gloam/Gloam.unity`, press Play. The island is built when the game starts (about two seconds). To make standalone copies, run `Gloam.Ed.Build.Go("mac")`, `("win")` or `("linux")` from the editor; they land in `Builds/`.
@@ -26,8 +28,10 @@ Three days, three great foes, one last night. Each day the storm closes on an ar
 | Heal; throw; next throwable | R; G; T | D-pad up; Square; D-pad down |
 | Swap weapon; coat it | X; Z | D-pad right; D-pad left |
 | Interact; lock on; map | E; Tab; M | Triangle; R3; touchpad |
+| Satchel (gear, items, vows) | I | Create |
+| Fine aim while drawing a bow or guarding | Mouse | Turn the controller |
 
-Everything can be remapped in Settings.
+Everything can be remapped in Settings. If you ever get wedged between rocks, pause and choose Return to the road.
 
 ## What the island does
 - **Fire** spreads through grass and timber, sets off pitch, boils water to steam, melts lake ice and frees the frozen.
@@ -52,6 +56,7 @@ Code, shaders, project settings, world data and the scripts that make the art. L
 Asset Store packs used: DoubleL sword animations, Kevin Iglesias Human Animations, Adventure Character, MonsterMutant 7, Zombie, Free medieval weapons, Danvil Rusty Sword, Rocks and Boulders 2, Vefects Free Blood VFX, Unity Particle Pack, Hovl Studio Magic Effects.
 
 ## Rebuild the art
+`Gloam.Ed.Icons.All()` redraws the pictures of weapons and items from their models. `Gloam.Ed.Dresser.All()` rebuilds the characters, `Gloam.Ed.Weapons.Ice()` the lake.
 ```
 python3 -m venv Tools/.venv && Tools/.venv/bin/pip install numpy pillow scipy opencv-python-headless numba
 python3 Tools/ph_get.py                 # CC0 textures and models
@@ -75,4 +80,4 @@ Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.p
 Then in Unity run `Kit.Layers`, `Kit.Fx`, `Kit.Mats`, `Kit.Prefabs`, `Kit.Pipeline` and `Kit.Scene` (`Assets/Gloam/Editor/Kit.cs`).
 
 ## Automated checks
-`Tools/u.py` drives the open editor (build, play, run code, take a still) through [MCP for Unity](https://github.com/CoplayDev/unity-mcp). `Tools/sim.sh warden 460` lets a bot play a whole expedition, `HitTest` measures which strikes land from how far, `KeyTest` presses the real keys, `Tools/tut.sh` follows the lesson, `Tools/hits.sh` tests every weapon, `Tools/navcheck.sh` walks every road and `Tools/ms.sh` reports frame time.
+`Tools/u.py` drives the open editor (build, play, run code, take a still) through [MCP for Unity](https://github.com/CoplayDev/unity-mcp). `Tools/sim.sh warden 460` lets a bot play a whole expedition, `HitTest` measures which strikes land from how far, `KeyTest` presses the real keys, `Tools/tut.sh` follows the lesson, `Tools/hits.sh` tests every weapon, `PadTest` sends real rumble and trigger effects to a DualSense and reads back what its motion sensor and triggers report, `Tools/listen.sh` records the mix and measures it, `Tools/look.sh` and `Tools/cast.sh` picture the same places and characters each time, `Tools/navcheck.sh` walks every road and `Tools/ms.sh` reports frame time.

@@ -9,7 +9,7 @@ namespace Gloam {
   // sound
   public float master=.8f,music=.8f,sfx=1,amb=.9f,ui=.8f; public bool mono,mute=true;
   // controls
-  public float mouseX=1,mouseY=1,smooth=0,padX=1,padY=.8f,accel=.4f,dead=.14f,camDist=1; public bool invX,invY,sprintToggle,guardToggle,crouchToggle=true,autoLock=true,tapDodge=true; public float haptics=1,triggers=1; public bool light=true; public string binds="";
+  public float mouseX=1,mouseY=1,smooth=0,padX=1,padY=.8f,accel=.4f,dead=.14f,camDist=1; public bool invX,invY,sprintToggle,guardToggle,crouchToggle=true,autoLock=true,tapDodge=true; public float haptics=1,triggers=1; public bool light=true; public int gyro=1; public float gyroK=1; public bool gyroInv; public string binds="";
   // accessibility
   public float text=1,shake=1,flash=1,hudA=1,aim=.3f,speed=1; public bool captions=true,capBg=true,contrastMode,nums=true,gore=true,compass=true,prompts=true; public int colour=0; public float colourK=1;
   // difficulty
