@@ -1,0 +1,11 @@
+using UnityEngine; using System.Collections;
+namespace Gloam {
+// Gloamreach -playthrough <class> <skill 0..1> [speed]: a bot plays one whole expedition on throwaway saves with drawing off, logs "EV ..." and quits
+public class AutoRun : MonoBehaviour { static string cls; static float skill,speed=4;
+  static float F(string s){ return float.Parse(s,System.Globalization.CultureInfo.InvariantCulture); }
+  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Boot(){ if(Application.isEditor) return; var a=System.Environment.GetCommandLineArgs(); int i=System.Array.IndexOf(a,"-playthrough"); if(i<0||i+2>=a.Length) return; cls=a[i+1]; skill=F(a[i+2]); if(i+3<a.Length&&a[i+3][0]!='-') speed=F(a[i+3]); Cfg.test=true; Application.runInBackground=true; var g=new GameObject("autorun"); DontDestroyOnLoad(g); g.AddComponent<AutoRun>(); }
+  IEnumerator Start(){ while(!Game.I||Game.I.mode!="hub") yield return null; yield return new WaitForSecondsRealtime(2); AudioListener.volume=0; var g=Game.I; Inp.bot=true; g.meta=new Meta(); g.meta.cls=cls; Cfg.C.auto=false; Cfg.C.resMin=Cfg.C.resMax=.5f; g.Apply(); Camera.main.cullingMask=0; World.I.GetComponent<Grass>().enabled=false; Sky.I.sun.shadows=LightShadows.None; foreach(var c in Sky.I.GetComponent<UnityEngine.Rendering.Volume>().profile.components) if(c.GetType().Name!="Exposure") c.active=false; g.Begin(); Bot.On(skill); Game.fast=speed; int fr=Time.frameCount; float t0=Time.realtimeSinceStartup,end=t0+720; yield return new WaitForSecondsRealtime(4);
+    while(Time.realtimeSinceStartup<end&&g.mode!="end"&&g.mode!="over"&&g.mode!="hub"&&!done) yield return null; var p=Player.I; Debug.Log("EV autorun "+cls+" skill "+skill+" ended day "+g.day+" "+g.phase+" mode "+g.mode+" lvl "+p.level+" hp "+(int)p.hp+"/"+(int)p.maxHp+" kills "+g.meta.kills+" fps "+((Time.frameCount-fr)/(Time.realtimeSinceStartup-t0)).ToString("0")); yield return new WaitForSecondsRealtime(1); Application.Quit(); }
+  static bool done; void OnEnable(){ Application.logMessageReceived+=L; } void OnDisable(){ Application.logMessageReceived-=L; } void L(string m,string s,LogType t){ if(m.StartsWith("EV WIN")||m.StartsWith("EV death")) done=true; }
+}
+}
