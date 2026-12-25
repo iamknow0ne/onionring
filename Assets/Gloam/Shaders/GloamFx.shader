@@ -20,6 +20,7 @@ Shader "Gloam/Fx" {
   else if(m==4){ float3 P=GetAbsolutePositionWS(i.w); float a=atan2(P.x-_GRing.x,P.z-_GRing.y)*30; float n=f2(float2(a*.8+t*.35,P.y*.10-t*.35))*f2(float2(a*.23-t*.1,P.y*.035-t*.12))*2.3; k.a=saturate(n-.18)*smoothstep(1,.25,u.y)*smoothstep(-.02,.02,u.y); k.rgb=lerp(float3(.95,.22,.05),float3(1.0,.42,.12),n)*(1+3*pow(saturate(n-.55),2)); }
   else if(m==5){ float e=u.y; float n=f2(float2(u.x*3.5-t*2,u.y*9)); k.a=pow(smoothstep(.1,1,u.x),1.6)*(pow(e,3.2)*.85+.10*e)*(.25+1.1*n)*smoothstep(1,.965,e); }
   else if(m==6){ float n=f2(u*5+i.uv.z*13); float d=length(u*2-1); float q=1-d+ (n-.5)*1.1; k.a=smoothstep(.25,.38,q); k.rgb=lerp(float3(.105,.004,.003),float3(.06,.002,.002),smoothstep(.35,.9,q)); }
+  else if(m==7){ float d=abs(u.y*2-1); k.a=saturate(pow(saturate(1-d),1.4)*1.3); k.rgb=lerp(float3(.45,.6,1),1,pow(saturate(1-d),3)); }
   float3 c=k.rgb*i.c.rgb; c+=_Core*pow(k.a,4)*max(i.c.r,max(i.c.g,i.c.b));
   float3 L=c*(_GAmbC.rgb+_GSunC.rgb*.32*(m==6?1+3*pow(saturate(n2(u*11)),6):1)); c=lerp(c*_Int,L,_Lit); if(m==5) c=i.c.rgb*(_GAmbC.rgb*.8+_GSunC.rgb*.3+1.1); float a=k.a*i.c.a; if(m==5) a*=.62;
   if(_Soft>0){ float sd=LinearEyeDepth(LoadCameraDepth(i.p.xy),_ZBufferParams); float d=LinearEyeDepth(i.p.z,_ZBufferParams); a*=saturate((sd-d)/_Soft)*saturate((d-.2)/_Near); }

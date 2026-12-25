@@ -12,11 +12,11 @@ public class Anim : MonoBehaviour {
   public void Upper(string n,float target){ if(!human) return; if(n!=null&&upName!=n){ if(upper.IsValid()){ g.Disconnect(top,2); upper.Destroy(); } upper=CP(ClipLib.Get(n)); g.Connect(upper,0,top,2); upName=n; } upTarget=n==null?0:target; }
   public float Len{ get{ return cur!=null?cur.clip.length:0; } }
   public bool Done{ get{ return cur==null||t>=cur.clip.length-.02f; } }
-  Vector2 sv; double upT;
+  Vector2 sv; double upT; public float upHold=-1;
   public void Tick(Vector3 lv,float dt){ if(!g.IsValid()) return; dt*=playRate; lv/=Mathf.Max(.01f,scale); sv=Vector2.Lerp(sv,new Vector2(lv.x,lv.z),1-Mathf.Exp(-14*dt)); float s=sv.magnitude; for(int i=0;i<10;i++) lw[i]=0; float ws=L[1].speed,rs=Mathf.Max(L[5].speed,ws+.5f),ss=Mathf.Max(L[9].speed,rs+.3f); float idle=1-Mathf.Clamp01(s/(ws*.55f)); lw[0]=idle; if(s>.01f){ var d=sv/s; float f=Mathf.Max(0,d.y),b=Mathf.Max(0,-d.y),l=Mathf.Max(0,-d.x),r=Mathf.Max(0,d.x); float sum=f+b+l+r; f/=sum;b/=sum;l/=sum;r/=sum; float run=Mathf.Clamp01((s-ws)/(rs-ws)),spr=Mathf.Clamp01((s-rs)/(ss-rs))*f; float w=(1-idle)*(1-run),q=(1-idle)*run; lw[1]=w*f;lw[2]=w*b;lw[3]=w*l;lw[4]=w*r; lw[5]=q*(f-spr);lw[6]=q*b;lw[7]=q*l;lw[8]=q*r;lw[9]=q*spr; }
     float st=0,sw=0; for(int i=1;i<10;i++){ float stride=Mathf.Max(.3f,L[i].speed)*L[i].clip.length; st+=stride*lw[i]; sw+=lw[i]; } phase=Mathf.Repeat(phase+(sw>.001f?s*dt/(st/sw):0),1); idleT+=dt; for(int i=0;i<10;i++){ loco.SetInputWeight(i,lw[i]); lp[i].SetTime(i==0?idleT%L[0].clip.length:phase*L[i].clip.length); }
     if(cur!=null){ t+=dt*rate; if(t>=cur.clip.length&&!hold&&!cur.clip.isLooping) t=cur.clip.length; } actW=Mathf.MoveTowards(actW,actTarget,dt/Mathf.Max(.01f,actFade)); aw[slot]=Mathf.MoveTowards(aw[slot],1,dt/Mathf.Max(.01f,actFade)); aw[1-slot]=1-aw[slot]; for(int i=0;i<2;i++) if(ap[i].IsValid()) act.SetInputWeight(i,Mathf.SmoothStep(0,1,aw[i])); if(ap[slot].IsValid()&&cur!=null) ap[slot].SetTime(Mathf.Min(t,(float)ap[slot].GetAnimationClip().length-.001f)); top.SetInputWeight(1,Mathf.SmoothStep(0,1,actW));
-    upW=Mathf.MoveTowards(upW,upTarget,dt*7); upT+=dt; if(upper.IsValid()){ upper.SetTime(upT%upper.GetAnimationClip().length); top.SetInputWeight(2,upW); } g.Evaluate(dt); }
+    upW=Mathf.MoveTowards(upW,upTarget,dt*7); upT+=dt; if(upper.IsValid()){ upper.SetTime(upHold>=0?Mathf.Min(upHold,upper.GetAnimationClip().length-.01f):upT%upper.GetAnimationClip().length); top.SetInputWeight(2,upW); } g.Evaluate(dt); }
   float idleT; public float ActW{ get{ return actW; } }
   void OnDestroy(){ if(g.IsValid()) g.Destroy(); }
 }}

@@ -25,9 +25,9 @@ Shader "Gloam/Fall" {
   if(_Soft>0){ float sd=LinearEyeDepth(LoadCameraDepth(i.p.xy),_ZBufferParams); float d=LinearEyeDepth(i.p.z,_ZBufferParams); a*=saturate((sd-d)/_Soft)*saturate((d-.2)/_Near); }
   return float4(c*GetCurrentExposureMultiplier(),a); }
  // snowfall / ash / rain: one static mesh wrapped round the camera
- float4 _GFall,_GFallC; // xyz velocity, w box; c: a = amount
+ float _GScene; float4 _GFall,_GFallC; // xyz velocity, w box; c: a = amount
  V vsnow(A i){ V o; float3 s=i.p; float B=_GFall.w; float3 v=_GFall.xyz; float ph=i.c.r*6.28; float sp=.75+i.c.g*.5; float3 P=s*B+v*sp*_GClimate.z+float3(sin(_GClimate.z*.9+ph),0,cos(_GClimate.z*.7+ph*1.7))*.35*i.c.b; float3 cam=_WorldSpaceCameraPos; float3 r=frac((P-cam)/B+.5)-.5; r*=B; float3 fw=normalize(r); float d=length(r);
-  float3 vel=v*sp; float3 up=normalize(vel+float3(0,1e-3,0)); float st=_Near; float3 side=normalize(cross(up,fw)); float3 u2=lerp(cross(fw,side),up,saturate(st)); float sz=lerp(.005,.0135,i.c.b)*_Soft*(1+d*.018); float3 w=r+side*i.uv.x*sz+u2*i.uv.y*sz*(1+st*length(vel)*.55); o.w=w; o.p=TransformWorldToHClip(w); o.uv=i.uv*.5+.5; float on=step(i.c.a,_GFallC.a); o.c=float4(_GFallC.rgb,on*saturate((d-.7)*1.2)*saturate((B*.5-d)*.25)); if(on<.5) o.p=0; return o; }
+  float3 vel=v*sp; float3 up=normalize(vel+float3(0,1e-3,0)); float st=_Near; float3 side=normalize(cross(up,fw)); float3 u2=lerp(cross(fw,side),up,saturate(st)); float sz=lerp(.005,.0135,i.c.b)*_Soft*(1+d*.018); float3 w=r+side*i.uv.x*sz+u2*i.uv.y*sz*(1+st*length(vel)*.55); o.w=w; o.p=TransformWorldToHClip(w); o.uv=i.uv*.5+.5; float on=step(i.c.a,_GFallC.a); o.c=float4(_GFallC.rgb,on*saturate((d-.7-_GScene*3.2)*1.2)*saturate((B*.5-d)*.25)); if(on<.5) o.p=0; return o; }
  float4 fsnow(V i):SV_Target{ float d=length(i.uv.xy*2-1); float a=pow(saturate(1-d),1.3)*i.c.a; float sd=LinearEyeDepth(LoadCameraDepth(i.p.xy),_ZBufferParams); a*=step(LinearEyeDepth(i.p.z,_ZBufferParams),sd); float3 c=i.c.rgb*lerp(_GAmbC.rgb*1.25+_GSunC.rgb*.22,_Int,_Lit); return float4(c*GetCurrentExposureMultiplier(),a); }
  ENDHLSL
  SubShader { Tags{ "RenderPipeline"="HDRenderPipeline" "Queue"="Transparent+10" "RenderType"="HDUnlitShader" }

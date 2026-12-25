@@ -47,7 +47,7 @@ def ready(t=150):
     return False
 def build():
     import glob
-    if cs('return EditorApplication.isPlaying.ToString();')=='True': cs('EditorApplication.isPlaying=false; return 1;'); time.sleep(3); ready()
+    if cs('return EditorApplication.isPlaying.ToString();')=='True': cs('EditorApplication.isPlaying=false; return 1;'); time.sleep(3); ready(); os.path.exists('Temp/gloam_test') and os.remove('Temp/gloam_test')
     n=os.path.getsize(LOG); import hashlib; H=lambda d:hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('Assets/Gloam/%s/*.cs'%d)))).hexdigest(); old=json.load(open('/tmp/gloam_hash.json')) if os.path.exists('/tmp/gloam_hash.json') else {}; cur={d:H(d) for d in('Scripts','Editor')}; dl=lambda k:os.path.getmtime('Library/ScriptAssemblies/%s.dll'%k)
     need=[(k,dl(k)) for k,d in (('Assembly-CSharp','Scripts'),('Assembly-CSharp-Editor','Editor')) if old.get(d)!=cur[d]]
     call('refresh_unity',{'mode':'force','scope':'all','compile':'request','wait_for_ready':False},30); e=time.time()+30; er=[]
@@ -59,7 +59,7 @@ def build():
         if cs('return EditorUtility.scriptCompilationFailed.ToString();')!='False': x=open(LOG,'rb').read().decode('utf8','replace'); print('TIMEOUT',*sorted(set(re.findall(r'.*error CS.*',x)[-4:])),sep='\n'); return False
     time.sleep(1.5); ready(); x=open(LOG,'rb').read()[n:].decode('utf8','replace'); er=sorted(set(re.findall(r'.*error CS.*|.*Shader error.*|Shader Graph at .*error.*',x))); print('ERRORS\n'+'\n'.join(e[:260] for e in er[:14]) if er else 'compiled ok %s'%[k for k,_ in need]); er or json.dump(cur,open('/tmp/gloam_hash.json','w')); return not er
 def play(w=6):
-    n=os.path.getsize(LOG); cs('EditorApplication.isPlaying=true; return 1;'); e=time.time()+90
+    open('Temp/gloam_test','w').write('1'); n=os.path.getsize(LOG); cs('EditorApplication.isPlaying=true; return 1;'); e=time.time()+90
     while time.time()<e:
         f=open(LOG,'rb'); f.seek(n); x=f.read().decode('utf8','replace')
         if 'world built in' in x or 'Exception' in x: break
@@ -77,7 +77,9 @@ if __name__=='__main__':
     a=sys.argv[1:]; n=os.path.getsize(LOG)
     if a[0]=='build': sys.exit(0 if build() else 1)
     if a[0]=='play': play(float(a[1]) if len(a)>1 else 6)
-    if a[0]=='stop': cs('EditorApplication.isPlaying=false; return 1;')
+    if a[0]=='stop':
+        cs('EditorApplication.isPlaying=false; return 1;'); time.sleep(1.5)
+        if os.path.exists('Temp/gloam_test'): os.remove('Temp/gloam_test')
     if a[0]=='cs': print(cs(a[1],float(a[2]) if len(a)>2 else 60)); time.sleep(.3); errs(n)
     if a[0]=='shot': shot(a[1],a[2] if len(a)>2 else '',float(a[3]) if len(a)>3 else 3); errs(n)
     if a[0]=='wait':
