@@ -48,6 +48,38 @@ def export(lods,name):
     print('@@',name,[tris(o) for o in lods],[round(x,2) for x in lods[0].dimensions],flush=True)
 def base(o,center=True):
     me=o.data; v=np.empty(len(me.vertices)*3,'f4'); me.vertices.foreach_get('co',v); v=v.reshape(-1,3); lo,hi=v.min(0),v.max(0); me.transform(Matrix.Translation((-(lo[0]+hi[0])/2,-(lo[1]+hi[1])/2,-lo[2])))
+def shade(o,wide=.5,keep=1.,leaf=lambda n:'twig' in n,wood=900,big=1.):
+    # what a tree shows the sun: every spray becomes one solid kite, so shadow maps need no see-through test
+    me=o.data; n=len(me.polygons); mi=np.empty(n,'i4'); me.polygons.foreach_get('material_index',mi); lf={i for i,m in enumerate(me.materials) if m and leaf(m.name)}; V=np.empty(len(me.vertices)*3,'f4'); me.vertices.foreach_get('co',V); V=V.reshape(-1,3); par=list(range(len(V)))
+    def F(x):
+        while par[x]!=x: par[x]=par[par[x]]; x=par[x]
+        return x
+    wf=[]; used=set()
+    for p in me.polygons:
+        v=list(p.vertices)
+        if mi[p.index] in lf:
+            for q in v[1:]: par[F(q)]=F(v[0])
+            used.update(v)
+        else: wf.append(v)
+    I={}; [I.setdefault(F(i),[]).append(i) for i in used]; vv=[];ff=[]; rng=np.random.default_rng(5)
+    for k in I.values():
+        if rng.random()>keep: continue
+        q=V[k]; c=q.mean(0); u,s,w=np.linalg.svd(q-c,full_matrices=False); a=(q-c)@w[0]; b=(q-c)@w[1]; mid=c+w[0]*(a.max()+a.min())/2; h=np.ptp(b)/2*wide; j=len(vv); h*=big; e0,e1=(a.max()-a.min())/2*big,0; vv+=[mid-w[0]*e0,mid+w[1]*h,mid+w[0]*e0,mid-w[1]*h]; ff.append((j,j+1,j+2,j+3))
+    W=bpy.data.meshes.new('w'); ix={}; g=[[ix.setdefault(i,len(ix)) for i in f] for f in wf]; W.from_pydata([V[i].tolist() for i in ix],[],g); wo=bpy.data.objects.new('w',W); bpy.context.scene.collection.objects.link(wo); wo=deci(wo,wood) if tris(wo)>wood else wo; b0=len(vv); vv+=[list(v.co) for v in wo.data.vertices]; ff+=[tuple(b0+i for i in p.vertices) for p in wo.data.polygons]
+    M=bpy.data.meshes.new('shade'); M.from_pydata([list(map(float,v)) for v in vv],[],ff); M.materials.append(bpy.data.materials.get('fir_tree_01_bark') or bpy.data.materials.new('fir_tree_01_bark')); M.uv_layers.new(name='UVMap'); r=bpy.data.objects.new('shade',M); bpy.context.scene.collection.objects.link(r); colors(r,lambda v,me:np.ones((len(v),4),'f4')*np.array([.5,0,0,1])); return r
+def solid(o,keep=.03):
+    # scans of cliffs carry torn scraps that hang in the air: keep only the pieces that matter
+    import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=.002); bm.faces.ensure_lookup_table(); seen=set(); I=[]
+    for f in bm.faces:
+        if f.index in seen: continue
+        st=[f]; seen.add(f.index); q=[]
+        while st:
+            x=st.pop(); q.append(x)
+            for e in x.edges:
+                for y in e.link_faces:
+                    if y.index not in seen: seen.add(y.index); st.append(y)
+        I.append(q)
+    A=[sum(f.calc_area() for f in q) for q in I]; t=sum(A); d=[f for q,a in zip(I,A) if a<t*keep for f in q]; print('@@ islands',len(I),'kept',sum(a>=t*keep for a in A),'dropped area',round(1-sum(a for a in A if a>=t*keep)/t,3),flush=True); bmesh.ops.delete(bm,geom=d,context='FACES'); bm.to_mesh(o.data); bm.free()
 if __name__=='__main__':
     only_=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
     for d in sorted(glob.glob('Tools/dl/models/*')):
@@ -71,7 +103,7 @@ if __name__=='__main__':
                 hi=join([ev(o) for o in obs]); base(hi) if id_!='treasure_chest' else None
                 big=max(hi.dimensions); t=T0.get(id_, 14000 if big>1.2 else 6000); foliage=any('alpha' in mats.get(m.name,{}) for m in hi.data.materials if m)
                 if foliage: H=max(hi.dimensions.z,.1); colors(hi,lambda v,me:np.stack([np.modf(np.abs(np.sin(np.floor(v[:,0]*6)*12.9+np.floor(v[:,1]*6)*78.2+np.floor(v[:,2]*5)*37.7))*4375.5)[0],np.clip(np.hypot(v[:,0],v[:,1])*3,0,1),np.clip(v[:,2]/H,0,1)**1.4*(.35 if id_=='fir_sapling' else .6),.45+.55*np.clip(v[:,2]/H+np.hypot(v[:,0],v[:,1])*1.5,0,1)],1))
-                n=tris(hi); L=[deci(hi,t)]+[deci(hi,max(q,120)) for q in ((t//4,t//18) if n>1500 else (max(n//3,60),))]
+                solid(hi) if 'cliff' in id_ else None; n=tris(hi); L=[deci(hi,t)]+[deci(hi,max(q,120)) for q in ((t//4,t//18) if n>1500 else (max(n//3,60),))]
                 export(L,k)
             except Exception as e: print('@@ FAIL',k,e)
         json.dump(mats,open(MJ,'w'),indent=1)

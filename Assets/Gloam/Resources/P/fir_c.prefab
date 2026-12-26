@@ -134,7 +134,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3128564822238696225}
-  m_Mesh: {fileID: 6950776332130786811, guid: a025affe6c93949dfa7baeb2137ee119, type: 3}
+  m_Mesh: {fileID: 1266281385364619163, guid: a025affe6c93949dfa7baeb2137ee119, type: 3}
 --- !u!23 &3263040832616414951
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -161,7 +161,6 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: bf85b137a479c4eb38164cce957254fc, type: 2}
-  - {fileID: 2100000, guid: 87a2a36b8dd48479cacdf03307483229, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -193,8 +192,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3128564822238696225}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: -0.39745283, y: 8.214919, z: -0.07216978}
-  m_Size: 11.856894
+  m_LocalReferencePoint: {x: -0.58485794, y: 8.46726, z: 0.13692975}
+  m_Size: 12.274025
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -445,11 +444,11 @@ LODGroup:
     fadeTransitionWidth: 0.18
     renderers:
     - renderer: {fileID: 3066286460342790808}
-  - screenRelativeHeight: 0.3
+  - screenRelativeHeight: 0.34
     fadeTransitionWidth: 0.18
     renderers:
     - renderer: {fileID: 289237945959186696}
-  - screenRelativeHeight: 0.14
+  - screenRelativeHeight: 0.165
     fadeTransitionWidth: 0.18
     renderers:
     - renderer: {fileID: 888531987902327708}

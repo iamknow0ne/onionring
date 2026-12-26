@@ -72,6 +72,7 @@ Asset Store packs used: DoubleL sword animations, Kevin Iglesias Human Animation
 python3 -m venv Tools/.venv && Tools/.venv/bin/pip install numpy pillow scipy opencv-python-headless numba
 python3 Tools/ph_get.py                 # CC0 textures and models
 Tools/.venv/bin/python Tools/pack.py    # HDRP mask maps, terrain layers
+Tools/.venv/bin/python Tools/groundtex.py # needle floor, peat, ash and winter grass, drawn stroke by stroke
 B=/Applications/Blender.app/Contents/MacOS/Blender
 $B -b --factory-startup -P Tools/bl_props.py
 $B -b --factory-startup -P Tools/bl_fir.py
@@ -83,10 +84,12 @@ Tools/.venv/bin/python Tools/icetex.py
 Tools/.venv/bin/python Tools/cards.py && Tools/.venv/bin/python Tools/proptex.py
 Tools/.venv/bin/python Tools/world.py   # heightmap, ground maps, placement
 Tools/.venv/bin/python Tools/roads.py   # bench the steep roads so they can be walked
+Tools/.venv/bin/python Tools/biomes.py  # who grows where, bog pools, needle rings under the trees
+bash Tools/flora.sh                     # spruces, birches, alders, reeds, heather (with Unity open)
 Tools/.venv/bin/python Tools/sfx.py && Tools/.venv/bin/python Tools/sfx2.py
 python3 Tools/mksg.py                   # shader graphs
 ```
-Horse: `horse2.py` in Blender, `horsetex.py`, then `Gloam.Ed.Steed.Make()`. Charms: `Tools/.venv/bin/python Tools/charms.py`. Pictures of the armour: `Gloam.Ed.Icons.Gear()`. Hooves and the horse's voice: `Tools/sfx3.py`.
+Horse: `horse2.py` in Blender, `horsetex.py`, then `Gloam.Ed.Steed.Make()`. Charms: `Tools/.venv/bin/python Tools/charms.py`. Pictures of the armour: `Gloam.Ed.Icons.Gear()`. Hooves and the horse's voice: `Tools/sfx3.py`. Crows: `Tools/sfx4.py`.
 
 Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.py`, then `Dresser.All` and `Clips.Build`.
 

@@ -21,5 +21,6 @@ for i in sorted(os.listdir(T)):
     if not os.path.exists(o) and f(i,'arm'): Image.fromarray(mask(i)).save(o,compress_level=1); print('mask',i,flush=True)
 LAY=['snow_field_aerial','snow_02','dark_rock_02','forrest_ground_01','brown_mud_leaves_01','rocky_trail','burned_ground_01','aerial_grass_rock']
 for n,i in enumerate(LAY):
+    if n in(3,4,6,7) and os.path.exists(f'{L}/L{n}_albedo.png'): continue # drawn by groundtex.py
     Image.fromarray(load(f(i,'albedo'))).save(f'{L}/L{n}_albedo.png',compress_level=1); Image.fromarray(load(f(i,'normal'))).save(f'{L}/L{n}_normal.png',compress_level=1); Image.fromarray(mask(i)).save(f'{L}/L{n}_mask.png',compress_level=1); print('layer',n,i,flush=True)
 print('DONE')

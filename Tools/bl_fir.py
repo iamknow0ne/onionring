@@ -12,7 +12,7 @@ def vc(v,me):
     tw=np.zeros(len(v),'f4'); idx=[i for i,m in enumerate(me.materials) if m and 'twig' in m.name]
     mi=np.empty(len(me.polygons),'i4'); me.polygons.foreach_get('material_index',mi); ls=np.empty(len(me.polygons),'i4'); me.polygons.foreach_get('loop_start',ls); lt=np.empty(len(me.polygons),'i4'); me.polygons.foreach_get('loop_total',lt); li=np.empty(len(me.loops),'i4'); me.loops.foreach_get('vertex_index',li)
     pl=np.repeat(mi,lt); tw[li[np.isin(pl,idx)]]=1
-    return np.stack([ph,np.clip(r/R,0,1)*np.where(tw>0,1,.35),np.clip(v[:,2]/H,0,1)**1.7*.55+np.clip(r/R,0,1)*.05,np.clip(.28+.8*(r/R)**1.3,0,1)],1)
+    return np.stack([ph,np.clip(r/R,0,1)*np.where(tw>0,1,.35),np.clip(v[:,2]/H,0,1)**1.7*.55+np.clip(r/R,0,1)*.05,np.where(tw>0,np.clip(.28+.8*(r/R)**1.3,0,1),np.clip(.62+.4*(r/R),0,1))],1)
 def soften(o):
     me=o.data; n=np.empty(len(me.loops)*3,'f4'); me.corner_normals.foreach_get('vector',n); n=n.reshape(-1,3); v=np.empty(len(me.vertices)*3,'f4'); me.vertices.foreach_get('co',v); v=v.reshape(-1,3); li=np.empty(len(me.loops),'i4'); me.loops.foreach_get('vertex_index',li)
     q=v[li]; H=v[:,2].max(); s=q*np.array([1,1,0]); s/=np.maximum(np.linalg.norm(s,axis=1,keepdims=True),.05); s[:,2]=.45; k=.55*np.clip(np.hypot(q[:,0],q[:,1])/.5,0,1)[:,None]; sg=np.sign((n*s).sum(1,keepdims=True)); sg[sg==0]=1; m=n*sg*(1-k)+s*k; m/=np.maximum(np.linalg.norm(m,axis=1,keepdims=True),1e-4)
@@ -45,7 +45,7 @@ for n in var:
     from mathutils import Matrix
     for o in(a,b): o.data.transform(Matrix.Translation(off))
     c=thin(b,.42,1.42); c=P.deci(c,15000) if P.tris(c)>15000 else c
-    e=thin(b,.16,2.0); e=P.deci(e,4200)
+    e=thin(b,.12,2.2); e=P.deci(e,3800); sha=P.shade(b,.6,.075,big=2.0,wood=700)
     for o in(a,b,c,e): P.colors(o,vc); soften(o)
     H=max(v.co.z for v in b.data.vertices); W=max(max(abs(v.co.x),abs(v.co.y)) for v in b.data.vertices)*1.04
     # far cards: render albedo+alpha of the full tree from two sides
@@ -70,5 +70,5 @@ for n in var:
     for l in me.loops: ul.data[l.index].uv=UV[l.vertex_index]
     cm=bpy.data.materials.new('fir_card_'+n[-1]); me.materials.append(cm); co=bpy.data.objects.new('card',me); sc.collection.objects.link(co)
     P.colors(co,lambda v,me:np.stack([v[:,2]*0+.5,v[:,2]*0,(v[:,2]/H)**1.7*.55,v[:,2]*0+1],1)); me.normals_split_custom_set_from_vertices([Vector(x).normalized()[:] for x in N])
-    P.export([a,b,c,e,co],'fir_'+n[-1])
+    P.export([sha,b,c,e,co],'fir_'+n[-1])
 print('@@ DONE')
