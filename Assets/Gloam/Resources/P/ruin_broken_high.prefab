@@ -44,8 +44,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2697485613288505277}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0.0003733635, y: 3.2020922, z: 0.00039178133}
-  m_Size: 6.411257
+  m_LocalReferencePoint: {x: 0.0012083054, y: 3.4982731, z: -0.0009007454}
+  m_Size: 7.0053554
   m_FadeMode: 1
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -149,8 +149,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: a1a74d92af9814927a158062f698b05b, type: 2}
+  - {fileID: 2100000, guid: 5103949aefe5444acac74531c5fbe1e5, type: 2}
   - {fileID: 2100000, guid: f2a650a945278408dab4f2f6cae14b9f, type: 2}
-  - {fileID: 2100000, guid: 2a6e24dae556c4490a81dc2c6340d88f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -182,8 +183,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3820858419259491209}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0, y: 3.2, z: -0.00007104874}
-  m_Size: 6.3799996
+  m_LocalReferencePoint: {x: 0, y: 3.5, z: 0}
+  m_Size: 7
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -260,8 +261,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: a1a74d92af9814927a158062f698b05b, type: 2}
+  - {fileID: 2100000, guid: 5103949aefe5444acac74531c5fbe1e5, type: 2}
   - {fileID: 2100000, guid: f2a650a945278408dab4f2f6cae14b9f, type: 2}
-  - {fileID: 2100000, guid: 2a6e24dae556c4490a81dc2c6340d88f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -351,8 +353,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: a1a74d92af9814927a158062f698b05b, type: 2}
+  - {fileID: 2100000, guid: 5103949aefe5444acac74531c5fbe1e5, type: 2}
   - {fileID: 2100000, guid: f2a650a945278408dab4f2f6cae14b9f, type: 2}
-  - {fileID: 2100000, guid: 2a6e24dae556c4490a81dc2c6340d88f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

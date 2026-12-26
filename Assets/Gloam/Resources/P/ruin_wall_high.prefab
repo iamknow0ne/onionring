@@ -66,8 +66,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: a1a74d92af9814927a158062f698b05b, type: 2}
   - {fileID: 2100000, guid: f2a650a945278408dab4f2f6cae14b9f, type: 2}
-  - {fileID: 2100000, guid: 2a6e24dae556c4490a81dc2c6340d88f, type: 2}
+  - {fileID: 2100000, guid: 5103949aefe5444acac74531c5fbe1e5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -157,8 +158,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: a1a74d92af9814927a158062f698b05b, type: 2}
   - {fileID: 2100000, guid: f2a650a945278408dab4f2f6cae14b9f, type: 2}
-  - {fileID: 2100000, guid: 2a6e24dae556c4490a81dc2c6340d88f, type: 2}
+  - {fileID: 2100000, guid: 5103949aefe5444acac74531c5fbe1e5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -249,8 +251,9 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: a1a74d92af9814927a158062f698b05b, type: 2}
   - {fileID: 2100000, guid: f2a650a945278408dab4f2f6cae14b9f, type: 2}
-  - {fileID: 2100000, guid: 2a6e24dae556c4490a81dc2c6340d88f, type: 2}
+  - {fileID: 2100000, guid: 5103949aefe5444acac74531c5fbe1e5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -282,8 +285,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4537031835426274864}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0, y: 3.5875, z: 0.120000005}
-  m_Size: 7.1549997
+  m_LocalReferencePoint: {x: 0, y: 3.6396484, z: 0.10211098}
+  m_Size: 7.279297
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -338,8 +341,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5137451724499013621}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0.0007507801, y: 3.5875359, z: 0.124109626}
-  m_Size: 7.193698
+  m_LocalReferencePoint: {x: 0.0000019073486, y: 3.6589298, z: 0.10469735}
+  m_Size: 7.3266716
   m_FadeMode: 1
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0

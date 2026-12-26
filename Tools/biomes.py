@@ -19,6 +19,21 @@ RT=cKDTree(np.vstack([np.array(q) for q in J['roads']])); POI=J['poi']; Hm=cv2.r
 flat=np.zeros((M,M),'f4')
 for k,(x,h,z,rr) in POI.items(): flat=np.maximum(flat,1-ss(rr*1.0,rr*1.0+9,np.hypot(X-x,Z-z)))
 mire=np.clip(ss(135,245,X)*ss(115,25,Z)*ss(-335,-240,Z)*ss(14,9.5,Hm)*ss(1.5,3,Hm)*(1-ax[...,3]),0,1); ash=c1[...,2]; bw=[('Bog',mire)]
+# ---- the crater wall and the high scarp were thin folded curtains; weather them into mountains
+import erode; xs=np.arange(N)*D-S/2; XX,ZZ=np.meshgrid(xs,xs); up=lambda A:cv2.resize(A.astype('f4'),(N,N)).astype('f8'); H0=H.copy(); rr0=np.hypot(XX-0,ZZ-10); g0=nd.gaussian_filter(H,9); sl0=np.hypot(*np.gradient(nd.gaussian_filter(H,5.5),D)); keepout=ss(7,24,up(road))*(1-up(flat))
+crag=np.maximum(ss(88,104,rr0)*ss(182,160,rr0),nd.gaussian_filter(ss(.50,.85,sl0),6)*ss(9,18,g0)*1.25)*keepout; crag=np.clip(crag,0,1)*ss(3,10,H)
+f1,f2,f3=[up(noise(q,t,3)) for q,t in((46,31),(19,32),(8,33))]; rid=lambda v:1-np.minimum(np.abs(v)*1.1,1.5)
+soft=nd.gaussian_filter(H,5.0)*.75+nd.gaussian_filter(H,2.2)*.25; E=soft+(rid(f1)*4.2+rid(f2)*2.2+f3*.55)*ss(0,.6,crag)*(.35+.65*ss(.3,.9,sl0)); H=H*(1-crag)+E*crag
+q=(H/100).copy(); q=erode.rain(q,crag.copy(),900000,5); H=H*(1-crag)+q*100*crag; H=erode.slump(H.copy(),crag,14,1.35*D); print('weathered',round(float((crag>.3).mean()*S*S/1e4),1),'ha, peak',H0[crag>.5].max(),H[crag>.5].max())
+for k,lo,hi in(('monastery',-.12,.5),('tower2',-.1,.3),('castle',-.3,.5),('village',-.5,.8),('overlook',-.2,.4)): # the ground inside the walls lies level again
+    x,h,z,rr=POI[k]; w=ss(rr*1.12,rr*.80,np.hypot(XX-x,ZZ-z)); dv=H-h; H=H*(1-w)+(h+np.where(dv>0,hi*np.tanh(dv/hi/1.5),-(-lo)*np.tanh(dv/lo/1.5)))*w
+oc=1-np.clip((nd.gaussian_filter(H,11)-H)*.055,0,.45); m_=cv2.resize(crag.astype('f4'),(M,M)); ax[...,2]=ax[...,2]*(1-m_)+cv2.resize(oc.astype('f4'),(M,M))*m_
+h_=lambda A,x,z:float(nd.map_coordinates(A,[[(z+S/2)/D],[(x+S/2)/D]],order=1,mode='nearest')[0])
+df=lambda x,z:h_(H,x,z)-h_(H0,x,z); FX=('ruin_wall','ruin_win','ruin_bro','ruin_col','ruin_nave','ruin_floor','ruin_gate','ruin_tow','ruin_altar','gothic','ruin_stairs')
+for t in J['place']: t[2]=round(t[2]+(0 if t[0].startswith(FX) and any(np.hypot(t[1]-POI[k][0],t[3]-POI[k][2])<POI[k][3]*1.05 for k in('monastery','tower2','castle','chapel')) else df(t[1],t[3])),2)
+for l,i in((J['wicks'],0),(J['chests'],0),(J['spawns'],1)):
+    for t in l: t[i+1]=round(t[i+1]+df(t[i],t[i+2]),2)
+Hm=cv2.resize(H.astype('f4'),(M,M),interpolation=cv2.INTER_AREA)
 # ---- bog pools: dish the ground out and remember the level
 pn=noise(15,5,3); cand=[]; pools=[]; PM=np.zeros((M,M),'f4')
 fld=mire*(1-flat)*ss(7,12,road)
@@ -105,6 +120,30 @@ k=np.clip(PM*1.15,0,1)*(1-flat);
 for c in(c0,c1): c*=1-k[...,None]
 c1[...,0]+=k; ax[...,0]*=1-.55*np.clip(PM*1.2,0,1); ax[...,1]=np.maximum(ax[...,1],PM*.95); dt[...,0]=np.maximum(dt[...,0]*(1-PM*.2),PM*.75*(1-flat)); dt[...,0]*=1-.75*np.clip(sn*1.4,0,1)
 sh=ss(4.6,2.6,Hm)*(1-mire)*(1-ax[...,3]); m4=c1[...,0]*sh; c1[...,0]-=m4; c1[...,1]+=m4*.72; c0[...,2]+=m4*.28; g7=c1[...,3]*ss(3.6,2.4,Hm)*(1-mire); c1[...,3]-=g7; c1[...,1]+=g7
+# ---- the shore: boulders where the swell works, and a chart of the surf for the sea
+sea=nd.distance_transform_edt(Hm<-.15)*S/M-nd.distance_transform_edt(Hm>=-.15)*S/M; cst=0; SN=noise(28,91,3); SC=set()
+for _ in range(60000):
+    x,z=U(-560,560),U(-560,560); d=at(sea,x,z)
+    if not(-3.5<d<6.5) or r.random()>(.95 if at(SN,x,z)>.35 else .10): continue
+    c=(int(x//3.1),int(z//3.1))
+    if c in SC or RT.query([x,z])[0]<5: continue
+    SC.add(c); big=r.random()<.13; k=ch('boulder_01','namaqualand_boulder_04') if big else ch(*MS); s=U(1.1,2.3) if big else U(.6,1.9); gy_=hy(x,z)
+    P2.append([k,round(x,2),round(max(gy_,-1.6-.5*s)-.28*s,2),round(z,2),round(U(0,360),1),round(U(-12,12),1),round(U(-12,12),1),round(s,3)]); cst+=1
+print('shore stones',cst)
+n4,n5=noise(9,95,4),noise(30,96,3); q=np.clip(sea,-3,40); f=ss(7.5+2.2*n4,0,q)**1.4*(.62+.30*n4)+.55*np.exp(-((q-9.5-2.4*n5)/1.5)**2)*ss(-.2,.7,n4)+.30*np.exp(-((q-16-3.5*n5)/1.7)**2)*ss(.2,1.0,n4); f=np.where(sea<0,.9,f)*(q<34); deep=ss(13,1,q)*.8
+cv2.imwrite(R+'surf.png',(np.dstack([f*0,cv2.GaussianBlur(deep.astype('f4'),(0,0),2),cv2.GaussianBlur(f.astype('f4'),(0,0),.8)]).clip(0,1)*255).astype('u1')[::-1]); 
+# loose stones and fallen wood don't cling to a rock face
+_n=len(P2); P2=[q for q in P2 if not(q[2]>1.2 and q[0].startswith(('rock_moss','boulder','namaqualand_boulder','tree_stump','dead_tree','dry_br')) and math.hypot(gz[int((q[3]+S/2)/D),int((q[1]+S/2)/D)],gx[int((q[3]+S/2)/D),int((q[1]+S/2)/D)])>.80)]; print('slid off',_n-len(P2))
+# walls of one run show the same face, so their courses meet; battlements look outward; capstones rest on two tall stones
+MW=('ruin_wall','ruin_wall_b','ruin_window','ruin_broken_0','ruin_broken_1','ruin_broken_2','ruin_wall_high','ruin_broken_high'); cz=POI['castle']
+for q in P2:
+    if q[0] in MW:
+        y=q[4]%180; y=y-180 if y>150 else y
+        if q[0].endswith('high'): a=math.radians(y); out=(-math.sin(a),-math.cos(a)); y+=180 if out[0]*(q[1]-cz[0])+out[1]*(q[3]-cz[2])<0 else 0 # the parapet stands on local -z
+        q[4]=round(y%360,1)
+for l in [q for q in P2 if q[0]=='ruin_lintel']:
+    for q in P2:
+        if q[0]=='ruin_menhir_b' and math.hypot(q[1]-l[1],q[3]-l[3])<6.5: q[0]='ruin_menhir_a'
 J['place']=P2; J['pools']=[[round(a,2),round(b,2),round(c,2),round(d,3)] for a,b,c,d in pools]
 for o in(R,O):
     json.dump(J,open(o+'world.json','w')); ((H+30)/240*65535).clip(0,65535).astype('<u2').tofile(o+'height.bytes'); w=lambda n,a:cv2.imwrite(o+n,(a[...,[2,1,0,3]].clip(0,1)*255+.5).astype('u1'))

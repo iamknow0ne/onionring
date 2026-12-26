@@ -44,8 +44,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2058100076028144861}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0, y: 2.3156826, z: -0.0006350726}
-  m_Size: 4.6313653
+  m_LocalReferencePoint: {x: 0, y: 2.336645, z: 0}
+  m_Size: 4.6875215
   m_FadeMode: 1
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -271,8 +271,8 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5775992429210267815}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: -0.00032377243, y: 2.317374, z: -0.00466913}
-  m_Size: 4.6279826
+  m_LocalReferencePoint: {x: -0.0014476776, y: 2.336645, z: 0}
+  m_Size: 4.6875215
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0

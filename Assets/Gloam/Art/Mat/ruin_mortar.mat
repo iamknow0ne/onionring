@@ -100,7 +100,7 @@ Material:
     - _StencilWriteMaskMV: 41
     - _SupportDecals: 1
     - _SurfaceType: 0
-    - _Tile: 0.4
+    - _Tile: 0.6
     - _TransmissionEnable: 1
     - _TransparentBackfaceEnable: 0
     - _TransparentCullMode: 2
@@ -120,7 +120,7 @@ Material:
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
     - _Fx: {r: 0, g: 0, b: 0, a: 0}
     - _Glow: {r: 0, g: 0, b: 0, a: 0}
-    - _Tint: {r: 0.42, g: 0.4, b: 0.38, a: 1}
+    - _Tint: {r: 1, g: 0.94, b: 0.85, a: 0.5}
     - _Wear: {r: 0, g: 12, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

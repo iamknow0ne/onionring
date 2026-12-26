@@ -24,7 +24,7 @@ def up():
     for i in range(25):
         try: return port()
         except IOError:
-            if i%6==3: os.system('open -a /Applications/Unity/Hub/Editor/6000.5.1f1/Unity.app')
+            if i%6==3 and not os.popen('pgrep -f "MacOS/Unity -batchmode -projectPath"').read(): os.system('open -a /Applications/Unity/Hub/Editor/6000.5.1f1/Unity.app')
             time.sleep(1)
     return port()
 def call(t,p={},to=60):
@@ -78,7 +78,7 @@ def errs(n):
     for k,v in list(c.items())[:10]: print(v,'x',k)
 def shot(name,code='',w=3):
     if code: r=cs(code); r not in(None,1,'1') and print('->',r)
-    time.sleep(w); print(cs('var c=Camera.main; ScreenCapture.CaptureScreenshot("Captures/%s.png"); return c.transform.position.ToString()+" fps "+(1f/Time.smoothDeltaTime).ToString("0");'%name)); time.sleep(.9); os.system('sips -s format jpeg -s formatOptions 82 -Z 1280 Captures/%s.png --out Captures/%s.jpg >/dev/null 2>&1; rm -f Captures/%s.png'%(name,name,name))
+    time.sleep(w); print(cs('var c=Camera.main; if(Application.isBatchMode) Gloam.Eye.file="Captures/%s.png"; else ScreenCapture.CaptureScreenshot("Captures/%s.png"); return c.transform.position.ToString()+" fps "+(1f/Time.smoothDeltaTime).ToString("0");'%(name,name))); time.sleep(.9); os.system('sips -s format jpeg -s formatOptions 82 -Z 1280 Captures/%s.png --out Captures/%s.jpg >/dev/null 2>&1; rm -f Captures/%s.png'%(name,name,name))
 if __name__=='__main__':
     a=sys.argv[1:]; n=os.path.getsize(LOG)
     if a[0]=='build': sys.exit(0 if build() else 1)

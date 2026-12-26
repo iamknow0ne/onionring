@@ -79,14 +79,15 @@ B=/Applications/Blender.app/Contents/MacOS/Blender
 $B -b --factory-startup -P Tools/bl_props.py
 $B -b --factory-startup -P Tools/bl_fir.py
 $B -b --factory-startup -P Tools/bl_grass.py
-$B -b --factory-startup -P Tools/bl_ruins.py
+Tools/.venv/bin/python Tools/stonemap.py # reads the photographed walls: relief, and which stone is which
+$B -b --factory-startup -P Tools/bl_ruins.py # ruins shaped by those photographs, and the lumps they fall into
 $B -b --factory-startup -P Tools/bl_star.py
 $B -b --factory-startup -P Tools/bl_arms.py
 Tools/.venv/bin/python Tools/icetex.py
 Tools/.venv/bin/python Tools/cards.py && Tools/.venv/bin/python Tools/proptex.py
 Tools/.venv/bin/python Tools/world.py   # heightmap, ground maps, placement
 Tools/.venv/bin/python Tools/roads.py   # bench the steep roads so they can be walked
-Tools/.venv/bin/python Tools/biomes.py  # who grows where, bog pools, needle rings under the trees
+Tools/.venv/bin/python Tools/biomes.py  # weathered crags, who grows where, bog pools, shore stones, the chart of the surf
 bash Tools/flora.sh                     # spruces, birches, alders, reeds, heather (with Unity open)
 Tools/.venv/bin/python Tools/sfx.py && Tools/.venv/bin/python Tools/sfx2.py
 python3 Tools/mksg.py                   # shader graphs
@@ -95,7 +96,7 @@ Horse: `horse2.py` in Blender, `horsetex.py`, then `Gloam.Ed.Steed.Make()`. Char
 
 Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.py`, then `Dresser.All` and `Clips.Build`.
 
-Then in Unity run `Kit.Layers`, `Kit.Fx`, `Kit.Mats`, `Kit.Prefabs`, `Kit.Pipeline` and `Kit.Scene` (`Assets/Gloam/Editor/Kit.cs`).
+Then in Unity run `Kit.Layers`, `Kit.Fx`, `Kit.Mats`, `Kit.Prefabs`, `Kit.Surf`, `Kit.Pipeline` and `Kit.Scene` (`Assets/Gloam/Editor/Kit.cs`).
 
 ## Automated checks
-`Tools/u.py` drives the open editor (build, play, run code, take a still) through [MCP for Unity](https://github.com/CoplayDev/unity-mcp). `Tools/sim.sh warden 460` lets a bot play a whole expedition, `Tools/playthrough.sh warden .6` does it with the packaged app and no editor, `HitTest` measures which strikes land from how far, `KeyTest` presses the real keys, `Tools/tut.sh` follows the lesson, `Tools/hits.sh` tests every weapon, `PadTest` sends real rumble and trigger effects to a DualSense and reads back what its motion sensor and triggers report, `Tools/listen.sh` records the mix and measures it, `Tools/look.sh` and `Tools/cast.sh` picture the same places and characters each time, `Tools/savetest.sh` loads a copy of a real save and saves it again, `Tools/screens.sh` pictures every menu page, `Tools/padhorse.sh` calls the horse from a make-believe controller, `Tools/navcheck.sh` walks every road and `Tools/ms.sh` reports frame time.
+`Tools/headless.sh` runs the editor without a window, so work goes on while the screen is locked. `Tools/u.py` drives the open editor (build, play, run code, take a still) through [MCP for Unity](https://github.com/CoplayDev/unity-mcp). `Tools/sim.sh warden 460` lets a bot play a whole expedition, `Tools/playthrough.sh warden .6` does it with the packaged app and no editor, `HitTest` measures which strikes land from how far, `KeyTest` presses the real keys, `Tools/tut.sh` follows the lesson, `Tools/hits.sh` tests every weapon, `PadTest` sends real rumble and trigger effects to a DualSense and reads back what its motion sensor and triggers report, `Tools/listen.sh` records the mix and measures it, `Tools/look.sh` and `Tools/cast.sh` picture the same places and characters each time, `Tools/savetest.sh` loads a copy of a real save and saves it again, `Tools/screens.sh` pictures every menu page, `Tools/padhorse.sh` calls the horse from a make-believe controller, `Tools/navcheck.sh` walks every road and `Tools/ms.sh` reports frame time.

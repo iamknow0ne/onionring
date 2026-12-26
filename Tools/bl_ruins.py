@@ -7,15 +7,15 @@ def mat(n):
     if n not in M: M[n]=bpy.data.materials.new(n)
     return M[n]
 class Mesh:
-    def __init__(s): s.v=[];s.f=[];s.uv=[];s.ao=[];s.m=[];s.n=0;s.mats=[]
-    def add(s,v,f,uv,ao,m):
+    def __init__(s): s.v=[];s.f=[];s.uv=[];s.ao=[];s.co=[];s.m=[];s.n=0;s.mats=[]
+    def add(s,v,f,uv,ao,m,tone=.5,cov=0):
         if m not in s.mats: s.mats.append(m)
-        k=s.mats.index(m); s.v.append(v); s.f+= [tuple(i+s.n for i in q) for q in f]; s.uv.append(uv); s.ao.append(ao); s.m+=[k]*len(f); s.n+=len(v)
+        k=s.mats.index(m); s.v.append(v); s.f+= [tuple(i+s.n for i in q) for q in f]; s.uv.append(uv); s.ao.append(ao); s.co.append(np.stack([ao*0+tone,ao*0+cov],1)); s.m+=[k]*len(f); s.n+=len(v)
     def obj(s,name,smooth=True):
         me=bpy.data.meshes.new(name); V=np.concatenate(s.v); me.from_pydata(V.tolist(),[],s.f); 
         for q in s.mats: me.materials.append(mat(q))
         me.polygons.foreach_set('material_index',s.m); me.polygons.foreach_set('use_smooth',[smooth]*len(s.f)); li=np.empty(len(me.loops),'i4'); me.loops.foreach_get('vertex_index',li)
-        ul=me.uv_layers.new(name='UVMap'); U=np.concatenate(s.uv); ul.data.foreach_set('uv',U[li].astype('f4').ravel()); A=np.concatenate(s.ao); c=np.stack([A*0+random.random(),A*0,A*0,A],1); a=me.color_attributes.new('Col','BYTE_COLOR','CORNER'); a.data.foreach_set('color_srgb',c[li].astype('f4').ravel()); me.validate(); o=bpy.data.objects.new(name,me); sc.collection.objects.link(o); return o
+        ul=me.uv_layers.new(name='UVMap'); U=np.concatenate(s.uv); ul.data.foreach_set('uv',U[li].astype('f4').ravel()); A=np.concatenate(s.ao); K=np.concatenate(s.co); c=np.stack([K[:,0],K[:,1],A*0,A],1); a=me.color_attributes.new('Col','BYTE_COLOR','CORNER'); a.data.foreach_set('color_srgb',c[li].astype('f4').ravel()); me.validate(); o=bpy.data.objects.new(name,me); sc.collection.objects.link(o); return o
 def boxgrid(seg):
     # each face owns its verts so UVs stay clean; positions shared so normals are averaged later
     V=[];F=[];UV=[]
@@ -30,11 +30,14 @@ def boxgrid(seg):
                     q=(b+i*nw+j,b+(i+1)*nw+j,b+(i+1)*nw+j+1,b+i*nw+j+1); F.append(q if sg>0 else q[::-1])
     return np.array(V,'f8'),F,UV
 _c={}
-def block(M_,c,s,rot=None,mt='stone',lod=0,rough=.02,bev=.05,seed=None,taper=0,sq=None):
-    s=np.array(s,'f8'); rnd=random.Random(int(seed) if seed is not None else hash((round(c[0],3),round(c[1],3),round(c[2],3)))); h=s/2
+def block(M_,c,s,rot=None,mt='stone',lod=0,rough=.02,bev=.05,seed=None,taper=0,o=None):
+    # o: warp = how far the corners stray, m = bed of mortar behind the joints, cov = another stone lies on top
+    o=o or {}; wp=o.get('warp',0); s=np.array(s,'f8'); rnd=random.Random(int(seed) if seed is not None else hash((round(c[0],3),round(c[1],3),round(c[2],3)))); h=s/2; tone=rnd.random()
+    if lod and wp: h=h+.008
     if lod==0:
+        if wp: bev=bev*rnd.uniform(.55,1.5); rough=rough*rnd.uniform(.8,1.9)
         key=[]
-        for k in range(3): b=min(bev/h[k],.45); n=max(1,min(4,int(s[k]/.5))); key.append(tuple([-1,-1+b]+[-1+b+(2-2*b)*i/n for i in range(1,n)]+[1-b,1]))
+        for k in range(3): b=min(bev/h[k],.45); n=max(1,min(4,int(s[k]/(.36 if wp else .5)))); key.append(tuple([-1,-1+b]+[-1+b+(2-2*b)*i/n for i in range(1,n)]+[1-b,1]))
     else: key=[(-1,1)]*3
     V,F,ax=boxgrid(key); W=V*h
     e=(np.abs(V)>.999).sum(1); ao=np.where(e>=2,.55,1.0) if lod==0 else np.full(len(V),.88)
@@ -44,40 +47,68 @@ def block(M_,c,s,rot=None,mt='stone',lod=0,rough=.02,bev=.05,seed=None,taper=0,s
         if rough>0:
             q=W*1.0; dv=np.array([noise.noise_vector(Vector((p+off)*1.9)) for p in q])*rough*1.6+np.array([noise.noise_vector(Vector((p+off)*6)) for p in q])*rough*.55; W=W+dv
     if taper: W[:,:2]*=(1-taper*(W[:,2:3]/h[2]+1)/2)
+    if wp: # no two corners are cut true
+        t=np.clip(V/1.0,-1,1)*.5+.5; C=np.array([[rnd.uniform(-wp,wp),rnd.uniform(-wp,wp)*.6,rnd.uniform(-wp,wp)*.8] for _ in range(8)]); D=0
+        for q in range(8): b=((q>>0)&1,(q>>1)&1,(q>>2)&1); ww=np.prod([t[:,k] if b[k] else 1-t[:,k] for k in range(3)],axis=0); D=D+ww[:,None]*C[q]
+        W=W+D
     L=int(np.argmax(s)); ou,ov=rnd.random()*7,rnd.random()*7; UV=np.empty((len(V),2))
     for a in range(3):
-        k=np.array([x[0]==a for x in ax]); o=[x for x in range(3) if x!=a]; uu=L if L!=a else o[0]; vv=[x for x in o if x!=uu][0]; UV[k,0]=W[k,uu]+ou+a*.37; UV[k,1]=W[k,vv]+ov+a*.71
+        k=np.array([x[0]==a for x in ax]); oo=[x for x in range(3) if x!=a]; uu=L if L!=a else oo[0]; vv=[x for x in oo if x!=uu][0]; UV[k,0]=W[k,uu]+ou+a*.37; UV[k,1]=W[k,vv]+ov+a*.71
     if mt in('wood','bark'): UV=UV[:,::-1].copy()
     if rot is not None: W=W@np.array(rot.to_matrix() if hasattr(rot,'to_matrix') else rot).T
-    M_.add(W+np.array(c),F,UV,ao,mt)
+    M_.add(W+np.array(c),F,UV,ao,mt,tone,o.get('cov',0))
+    if lod==0 and o.get('m'): # lime mortar, washed back from the face
+        V2,F2,ax2=boxgrid([(-1,1)]*3); q=V2*(np.array([s[0]-2*o['mx'] if 'mx' in o else s[0]+.012,s[1]-2*o['m'],s[2]+.012])/2)-np.array([0,0,.006]); q=q@np.array(rot.to_matrix() if hasattr(rot,'to_matrix') else rot).T if rot is not None else q
+        M_.add(q+np.array(c),F2,q[:,[0,2]]+ou,np.full(len(q),.86),'mortar',.5,1)
 def weld(o):
     # average normals across split verts
     me=o.data; n=len(me.vertices); v=np.empty(n*3,'f4'); me.vertices.foreach_get('co',v); v=v.reshape(-1,3); li=np.empty(len(me.loops),'i4'); me.loops.foreach_get('vertex_index',li); pn=np.empty(len(me.polygons)*3,'f4'); me.polygons.foreach_get('normal',pn); pn=pn.reshape(-1,3); ar=np.empty(len(me.polygons),'f4'); me.polygons.foreach_get('area',ar); lt=np.empty(len(me.polygons),'i4'); me.polygons.foreach_get('loop_total',lt)
     _,g=np.unique(np.round(v,4),axis=0,return_inverse=True); g=g.ravel(); gl=g[li]; N=np.zeros((g.max()+1,3)); np.add.at(N,gl,np.repeat(pn*ar[:,None],lt,axis=0)); N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9); me.normals_split_custom_set(N[gl].tolist())
-CH=[.36,.32,.40,.34,.38,.31,.37,.35,.39,.33]
+CH=[.42,.30,.36,.25,.40,.33,.45,.27,.38,.31,.43,.28,.35,.24,.40,.32]
+TOOTH=[.17,-.14,.09,-.19,.20,-.07,.13,-.17,.05,-.12,.19,-.05,.15,-.18,.07,-.10] # the ends of a wall are toothed, and every wall by the same pattern, so neighbours lock together
 def courses(H):
     z=0;i=0
-    while z<H-.05: h=CH[i%10]; yield i,z,min(h,H-z) if H-z-h>.12 else H-z; z+=h if H-z-h>.12 else 99; i+=1
-def wall(L,H,T=.85,top=None,hole=None,seed=1,cren=False,missing=0):
-    B=[]; r=random.Random(seed)
-    for i,z,h in courses(H):
+    while z<H-.05: h=CH[i%16]; yield i,z,min(h,H-z) if H-z-h>.16 else H-z; z+=h if H-z-h>.16 else 99; i+=1
+def rubble(B,r,x,y,z,k=1,sz=(.14,.32)):
+    for _ in range(k): a=r.uniform(*sz); B.append(((x+r.uniform(-.14,.14),y+r.uniform(-.09,.09),z+r.uniform(-.07,.05)),(a*r.uniform(1,1.5),a*r.uniform(.8,1.1),a*r.uniform(.6,.9)),Euler((r.uniform(-.35,.35),r.uniform(-.35,.35),r.uniform(0,3))),None,{'warp':.014}))
+def wall(L,H,T=.85,top=None,hole=None,seed=1,cren=False,missing=0,worn=.35):
+    """two faces of coursed rubble with a core between them: uneven courses, stones of every length, some split in two, joints that never line up"""
+    B=[]; r=random.Random(seed); prev={-1:[],1:[]}; G={} ; cs=list(courses(H)); q0=r.random()*50
+    if top is None and not cren and worn: top=lambda x:H+.10-worn*max(0,noise.noise(Vector((x*.9,q0,0)))*1.9+.25)
+    for i,z,h in cs:
         for side in(-1,1):
-            x=0; first=True; ln=(.5 if (i+(side>0))%2 else .85)
-            while x<L-.02:
-                w=ln if first else r.uniform(.5,1.02); first=False
-                if L-x-w<.35: w=L-x
-                cx=x+w/2; cz=z+h/2; keep=True
-                if top and cz>top(cx)+r.uniform(-.22,.12): keep=False
-                if hole and hole(cx,cz,w,h): keep=False
-                if missing and r.random()<missing*(cz/H): keep=False
-                if keep: B.append(((cx-L/2,side*(T/4+r.uniform(-.012,.018)),cz),(w-.022,T/2+.02,h-.02),None))
+            x=TOOTH[i%16] if hole is None or True else 0; end=L+TOOTH[i%16]; J=[]
+            while x<end-.02:
+                for _ in range(6):
+                    w=r.choice((r.uniform(.30,.55),r.uniform(.45,.85),r.uniform(.7,1.15)))*(1.0 if h>.29 else 1.12)
+                    if end-x-w<.30: w=end-x if end-x<1.25 else (end-x)/2
+                    if all(abs(x+w-j)>.09 for j in prev[side]) : break
+                cx=x+w/2; J.append(x+w); parts=[(cx,z+h/2,w,h)]
+                if h>.34 and w>.4 and r.random()<.20: k=r.uniform(.42,.58); parts=[(cx,z+h*k/2,w,h*k),(cx,z+h*(1+k)/2,w,h*(1-k))]; 
+                elif h>.38 and w>.7 and r.random()<.35: k=r.uniform(.4,.6); m=r.uniform(.35,.65); parts=[(x+w*m/2,z+h/2,w*m,h),(x+w*(1+m)/2,z+h*k/2,w*(1-m),h*k),(x+w*(1+m)/2,z+h*(1+k)/2,w*(1-m),h*(1-k))]
+                for(px,pz,pw,ph) in parts:
+                    if top and pz>top(px)+r.uniform(-.16,.10): continue
+                    if hole and hole(px,pz,pw,ph): continue
+                    if missing and .3<pz and r.random()<missing: rubble(B,r,px-L/2,side*T*.20,pz,3,(.12,.2)); continue
+                    lo=1 if top and pz>top(px)-.42 else 0; jy=r.uniform(-.020,.026)*(1.6 if lo else 1)
+                    B.append(((px-L/2,side*(T/4+jy),pz),(pw-.014,T/2+.02,ph-.014),Euler((r.uniform(-.016,.016)*(1+3*lo),r.uniform(-.014,.014)*(1+3*lo),r.uniform(-.018,.018)*(1+4*lo))),None,{'warp':.021,'m':.050,'cov':1,'z':pz+ph/2,'side':side}))
                 x+=w
+            prev[side]=J
+    st=[b for b in B if len(b)>4 and 'side' in b[4]] # which of them lie open to the sky
+    for b in st:
+        if not any(c is not b and c[4]['side']==b[4]['side'] and 0<c[0][2]-b[0][2]<.62 and abs(c[0][0]-b[0][0])<(c[1][0]+b[1][0])*.42 for c in st): b[4]['cov']=0
+    if top:
+        for k in range(int(L/.24)):
+            x=(k+.5)*.24; z=min(top(x),H); 
+            if hole and hole(x,z-.1,.1,.1): continue
+            rubble(B,r,x-L/2,0,z-.16,1 if r.random()<.7 else 2)
     if cren:
         for k in range(int(L/1.3)+1):
-            x=-L/2+.35+k*1.3
+            x=-L/2+.35+k*1.3; u=r.random()
             if x<L/2-.2:
-                for q in range(2): B.append(((x,T/2-.17,H+.2+q*.38),(.66,.36,.37),None))
-        for k in range(int(L/.8)): B.append(((-L/2+.4+k*.8,-.12,H-.0),(.78,T+.32,.13),None))
+                for q in range(2 if u<.55 else 1 if u<.85 else 0): B.append(((x+r.uniform(-.03,.03),T/2-.17+r.uniform(-.02,.02),H+.2+q*.38),(.66+r.uniform(-.05,.04),.36,.37),Euler((r.uniform(-.03,.03),r.uniform(-.04,.04),r.uniform(-.05,.05))),None,{'warp':.028,'cov':1 if q==0 and u<.55 else 0}))
+        for k in range(int(L/.8)):
+            if r.random()<.9: B.append(((-L/2+.4+k*.8,-.12,H-.0),(.78,T+.32,.13),Euler((r.uniform(-.012,.012),r.uniform(-.012,.012),r.uniform(-.03,.03))),None,{'warp':.02}))
     return B
 def ringarch(B,cx,z0,R,depth,n,th=.42,pointed=0,y=0,a0=0,a1=math.pi,skip=lambda a:False):
     for side in((-1,1) if pointed else (0,)):
@@ -87,49 +118,142 @@ def ringarch(B,cx,z0,R,depth,n,th=.42,pointed=0,y=0,a0=0,a1=math.pi,skip=lambda 
         else: RR=R; rng=[a0+(a1-a0)*(i+.5)/n for i in range(n)]; seg=(a1-a0)/n
         for a in rng:
             if skip((a,side)): continue
-            t=a if (side>=0) else math.pi-a; r=RR+th/2; p=(cc+math.cos(t)*r,y,z0+math.sin(t)*r); B.append((p,(th,depth,seg*r*.985),Euler((0,-t,0))))
+            t=a if (side>=0) else math.pi-a; r=RR+th/2; p=(cc+math.cos(t)*r,y,z0+math.sin(t)*r); ro=Euler((random.uniform(-.02,.02),-t+random.uniform(-.012,.012),random.uniform(-.015,.015))); B.append(((p[0],p[1]+random.uniform(-.02,.02),p[2]),(th*random.uniform(.95,1.06),depth,seg*r*.985),ro,None,{'warp':.018,'m':.052,'mx':.05,'cov':1 if math.sin(t)<.8 else 0}))
+# ---- walls out of photographed masonry: the picture's own relief is the shape, and a broken edge ends at whole stones
+class Tex:
+    def __init__(s,n,amp,mat): d=np.load(f'Tools/dl/stone_{n}.npz'); s.h=d['h']; s.lab=d['lab']; s.ids=d['ids']; s.ce=d['ce']; s.amp=amp; s.mat=mat; s.N=s.h.shape[0]; s.P=(s.lab.shape[0]-s.N)//2; s.mid=np.full(s.lab.max()+1,-1e9); s.mid[s.ids]=s.ce[:,0]
+    def relief(s,u,v):
+        N=s.N; x=(u%1)*N-.5; y=((1-v)%1)*N-.5; x0=np.floor(x).astype(int); y0=np.floor(y).astype(int); fx=x-x0; fy=y-y0; g=lambda a,b:s.h[a%N,b%N]
+        return np.clip((g(y0,x0)*(1-fx)+g(y0,x0+1)*fx)*(1-fy)+(g(y0+1,x0)*(1-fx)+g(y0+1,x0+1)*fx)*fy,-1.3,.62)*s.amp
+    def edge(s,u,top,TM=4.): # where the wall ends in this column, if whole stones above 'top' are gone (metres)
+        N=s.N; c=int(u%1*N)%N; k0=int((top+1.2)/TM*N); 
+        for k in range(k0,max(0,k0-int(2.4/TM*N)),-3):
+            row=(-k-1)%N; tile=(k)//N; l=s.lab[row+s.P,c+s.P]
+            if s.mid[l]<-1e8: continue
+            z=(tile*N+(N-s.mid[l]))/N*TM
+            if abs(z-(k+.5)/N*TM)>1.2: continue
+            if z<top: return (k+1.5)/N*TM
+        return max(.2,top-.6)
+TX={}
+def tex(k):
+    if k not in TX: TX[k]=Tex(*{'A':('medieval_blocks_05',.050,'wallA'),'B':('rough_block_wall',.078,'wallB')}[k])
+    return TX[k]
+def sheet(M_,P3,UV,F,ao,mt,flip=False,tone=.5,cov=0): M_.add(P3,[f[::-1] for f in F] if flip else F,UV,ao,mt,tone,cov)
+def gridf(nx,nz,ok=None): return [(i*nz+j,(i+1)*nz+j,(i+1)*nz+j+1,i*nz+j+1) for i in range(nx-1) for j in range(nz-1) if ok is None or ok[i,j]]
+def rwall(M_,k,x0,x1,T,H,top=None,hole=None,step=.06,y=0,z0=0,uo=0,place=None,caps=True,coarse=False,bulge=.02,ring=False):
+    """two photographed faces, their ends and a rough core on top. place turns (along, out, up) into space, so the same wall can run in a ring"""
+    t=tex(k); L=x1-x0; nx=max(2,int(round(L/step))+1); nz=max(2,int(round((H-z0)/step))+1); X=np.linspace(x0,x1,nx); place=place or (lambda a,b,c:np.stack([a,b,c],-1)); E={}
+    for sd in(-1,1):
+        u=X/4+(.5 if sd>0 else 0)+uo; tp=np.array([min(H,t.edge(uu,top(xx))) if top else H for uu,xx in zip(u,X)]); Z=np.minimum(np.linspace(z0,H,nz)[None],tp[:,None]); XX=np.repeat(X[:,None],nz,1); U=np.repeat(u[:,None],nz,1); d=t.relief(U,Z/4)*(0 if coarse else 1)
+        d=d+bulge*np.array([[noise.noise(Vector((a*.6,b*.6,sd*9+uo))) for b in np.linspace(z0,H,nz)] for a in X])*(0 if coarse else 1)*(np.clip(np.minimum(X-x0,x1-X)/.8,0,1)[:,None] if caps else 1); Y=y+sd*(T/2+d)
+        ok=(Z[1:,1:]+Z[:-1,1:]-Z[1:,:-1]-Z[:-1,:-1])>1e-4
+        if hole is not None: cx=(XX[1:,1:]+XX[:-1,1:])/2; cz=(Z[1:,1:]+Z[1:,:-1])/2; ok&=~np.vectorize(hole)(cx,cz)
+        sheet(M_,place(XX.ravel(),Y.ravel(),Z.ravel()),np.stack([U.ravel(),Z.ravel()/4],1),gridf(nx,nz,ok),np.clip(.62+Z.ravel()*.55,0,1),t.mat,flip=(sd>0)!=ring); E[sd]=(tp,Y,Z)
+    # the core, open to the weather
+    m=2 if coarse else 6; q=np.linspace(0,1,m+1); a,b=E[-1],E[1]; ya=a[1][:,-1];yb=b[1][:,-1]; XX=np.repeat(X[:,None],m+1,1); Y=ya[:,None]*(1-q)+yb[:,None]*q; Z=a[0][:,None]*(1-q)+b[0][:,None]*q; w=np.sin(q*np.pi)[None]
+    if top is not None: Z=Z+(0 if coarse else 1)*w*(np.array([[noise.noise(Vector((p*3.3,r*3.3,uo*7+x0)))*.16 for r in Y[i]] for i,p in enumerate(X)])-.05)
+    ok=None
+    if hole is not None: ok=~np.vectorize(hole)((XX[1:,1:]+XX[:-1,1:])/2,np.minimum(Z[1:,1:],Z[:-1,1:])-.05)
+    sheet(M_,place(XX.ravel(),Y.ravel(),Z.ravel()),np.stack([XX.ravel()*.5,Y.ravel()*.5],1),gridf(nx,m+1,ok),np.full(XX.size,.9),'core' if top is not None else 'stone',flip=ring)
+    if caps:
+        for e in(0,-1):
+            ya=E[-1][1][e];yb=E[1][1][e];za=E[-1][2][e];zb=E[1][2][e]; Y=ya[:,None]*(1-q)+yb[:,None]*q; Z=za[:,None]*(1-q)+zb[:,None]*q; dd=(t.relief(Y/4+.13+uo,Z/4)-t.amp)*np.sqrt(np.sin(q*np.pi)).clip(0,1)[None]*(0 if coarse else 1); XX=np.full(Y.shape,X[e])+(dd if e else -dd)
+            sheet(M_,place(XX.ravel(),Y.ravel(),Z.ravel()),np.stack([Y.ravel()/4+.13+uo,Z.ravel()/4],1),gridf(nz,m+1),np.clip(.62+Z.ravel()*.55,0,1),t.mat,flip=e!=0)
+def chunk(M_,k,x0,x1,T,z0,z1,r,step=.13):
+    # a lump of wall: two photographed faces, broken sides
+    j=lambda a:r.uniform(-a,a); f0,f1=r.random()*9,r.random()*9; e0,e1=j(.10),j(.10); L=x1-x0
+    def pl(a,b,c):
+        t=(c-z0)/(z1-z0); u=(a-x0)/L; n=np.array([noise.noise(Vector((q*2.3+f0,w*2.3,h*2.3))) for q,w,h in zip(a,b,c)]); n2=np.array([noise.noise(Vector((q*2.6+f1,w*2.6,h*2.6))) for q,w,h in zip(a,b,c)])
+        side=np.clip(np.abs(u-.5)*2-.55,0,1)/.45; cap=np.clip(np.abs(t-.5)*2-.5,0,1)/.5
+        return np.stack([a+(e0*(1-u)+e1*u)*(t-.5)*2*side+n*.15*side,b,c+n2*.20*cap],-1)
+    rwall(M_,k,x0,x1,T,z1,None,None,step=step,z0=z0,place=pl,bulge=.0)
+    nx=5; X=np.linspace(x0,x1,nx); Y=np.linspace(-T/2,T/2,4); XX,YY=[q.ravel() for q in np.meshgrid(X,Y,indexing='ij')]; sheet(M_,pl(XX,YY,np.full(XX.size,z0+1e-3)),np.stack([XX*.5,YY*.5],1),gridf(nx,4),np.full(XX.size,.7),'core',flip=True)
+def chunks(name,k,L,T,top,hole=None,rows=3,cols=3,seed=1):
+    r=random.Random(seed); obs=[]; H=max(top(x) for x in np.linspace(-L/2,L/2,9)); zs=[0]+[H*(i+r.uniform(-.13,.13))/rows for i in range(1,rows)]+[H]; n=0; mats_=[]
+    for i in range(rows):
+        xs=[-L/2]+sorted(-L/2+L*(j+(.5 if i%2 else 0)+r.uniform(-.14,.14))/cols for j in range(1 if not i%2 else 0,cols))+[L/2]
+        for a,b in zip(xs[:-1],xs[1:]):
+            c=(a+b)/2; tz=min(zs[i+1],top(c)); 
+            if b-a<.25 or tz-zs[i]<.22 or hole and hole(c,(tz+zs[i])/2): continue
+            M_=Mesh(); chunk(M_,k,a,b,T,zs[i],tz,r); o=M_.obj(f'{name}_p{n}'); weld(o); mid=np.concatenate(M_.v); m=(mid.min(0)+mid.max(0))/2; o.data.transform(Matrix.Translation(-Vector(m))); o.location=m; obs.append(o); n+=1
+    for q in range(8+rows*2): # and single stones shaken loose
+        M_=Mesh(); x=r.uniform(-L/2,L/2); z=r.uniform(.2,max(.4,top(x)*.95)); 
+        if hole and hole(x,z): continue
+        block(M_,(0,0,0),(r.uniform(.22,.62),r.uniform(.2,.4),r.uniform(.16,.32)),None,'stone',0,.03,.06,seed=q+seed*31,o={'warp':.045}); o=M_.obj(f'{name}_p{n}'); weld(o); o.location=(x,r.choice((-1,1))*T*.4,z); obs.append(o); n+=1
+    P.only(obs); bpy.ops.export_scene.fbx(filepath=f'{P.OUT}/debris_{name}.fbx',use_selection=True,object_types={'MESH'},axis_forward='-Z',axis_up='Y',bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL',colors_type='SRGB',path_mode='STRIP')
+def rbuild(name,relief,extra,deb,keep=.55,pieces=9,rough=.02,bev=.05):
+    """relief(M,coarse): the photographed part; extra: single dressed stones; deb: loose masonry it falls into"""
+    g=lambda b,k:b[k] if len(b)>k else None; A=Mesh(); relief(A,False); a=A.obj(name); n=P.tris(a); a=P.deci(a,int(n*keep)); E=Mesh(); C=Mesh(); relief(C,True)
+    for i,b in enumerate(extra): block(E,b[0],b[1],b[2],g(b,3) or 'stone',0,rough,bev,i,o=g(b,4)); block(C,b[0],b[1],b[2],g(b,3) or 'stone',1,seed=i,o=g(b,4))
+    if extra: a=P.join([a,E.obj(name+'e')])
+    weld(a); P.export([a,C.obj(name+'c',False)],'ruin_'+name)
+    if callable(deb): deb()
+    else: debris(name,deb,'stone',rough,bev,pieces)
+def debris(name,B,mt,rough,bev,pieces):
+    g=lambda b,k:b[k] if len(b)>k else None
+    c=np.array([b[0] for b in B]); k=min(pieces,len(B)); rs=np.random.default_rng(4); ce=c[rs.choice(len(c),k,replace=False)]
+    for _ in range(6): d=((c[:,None]-ce[None])**2).sum(2); l=d.argmin(1); ce=np.array([c[l==j].mean(0) if (l==j).any() else ce[j] for j in range(k)])
+    obs=[]
+    for j in range(k):
+        if not (l==j).any(): continue
+        Q=Mesh(); [block(Q,B[i][0],B[i][1],B[i][2],g(B[i],3) or mt,0,rough,bev,i,o=g(B[i],4)) for i in np.where(l==j)[0]]; o=Q.obj(f'{name}_p{j}'); weld(o); mid=np.concatenate(Q.v); m=(mid.min(0)+mid.max(0))/2; o.data.transform(Matrix.Translation(-Vector(m))); o.location=m; obs.append(o)
+    P.only(obs); bpy.ops.export_scene.fbx(filepath=f'{P.OUT}/debris_{name}.fbx',use_selection=True,object_types={'MESH'},axis_forward='-Z',axis_up='Y',bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL',colors_type='SRGB',path_mode='STRIP')
 def build(name,B,mt='stone',rough=.02,bev=.05,pieces=9,core=None,l1=True):
     A=Mesh(); C=Mesh(); 
     def g(b,k): return b[k] if len(b)>k else None
-    for i,b in enumerate(B): block(A,b[0],b[1],b[2],g(b,3) or mt,0,rough,bev,i); block(C,b[0],b[1],b[2],g(b,3) or mt,1,seed=i)
+    for i,b in enumerate(B): block(A,b[0],b[1],b[2],g(b,3) or mt,0,rough,bev,i,o=g(b,4)); block(C,b[0],b[1],b[2],g(b,3) or mt,1,seed=i,o=g(b,4))
     for q in core or []: block(A,q[0],q[1],None,'mortar',1); block(C,q[0],q[1],None,'mortar',1)
     a=A.obj(name); weld(a); L=[a]
     if l1: L.append(C.obj(name+'c',False))
     P.export(L,'ruin_'+name)
-    if pieces and len(B)>=3: # debris: clusters of neighbouring stones, each recentred, plus their rest positions in the name order
-        c=np.array([b[0] for b in B]); k=min(pieces,len(B)); rs=np.random.default_rng(4); ce=c[rs.choice(len(c),k,replace=False)]
-        for _ in range(6): d=((c[:,None]-ce[None])**2).sum(2); l=d.argmin(1); ce=np.array([c[l==j].mean(0) if (l==j).any() else ce[j] for j in range(k)])
-        obs=[]
-        for j in range(k):
-            if not (l==j).any(): continue
-            Q=Mesh(); [block(Q,B[i][0],B[i][1],B[i][2],g(B[i],3) or mt,0,rough,bev,i) for i in np.where(l==j)[0]]; o=Q.obj(f'{name}_p{j}'); weld(o); mid=np.concatenate(Q.v); m=(mid.min(0)+mid.max(0))/2; o.data.transform(Matrix.Translation(-Vector(m))); o.location=m; obs.append(o)
-        P.only(obs); bpy.ops.export_scene.fbx(filepath=f'{P.OUT}/debris_{name}.fbx',use_selection=True,object_types={'MESH'},axis_forward='-Z',axis_up='Y',bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL',colors_type='SRGB',path_mode='STRIP')
+    if pieces and len(B)>=3: debris(name,B,mt,rough,bev,pieces)
 if __name__=='__main__':
+    random.seed(3)
     R=random.Random(9); nz=lambda x,s,a,b:a+(b-a)*(noise.noise(Vector((x*.55,s*3.1,0)))*.9+.5)
     L=4.0
-    build('wall',wall(L,3.3,seed=1),core=[((0,0,1.6),(L-.1,.5,3.1))]); build('wall_b',wall(L,3.3,seed=2,missing=.03),core=[((0,0,1.5),(L-.1,.5,2.9))])
-    build('wall_high',wall(L,6.4,T=1.3,seed=3,cren=True),core=[((0,0,3.1),(L-.1,.8,6.1))],pieces=14)
-    for i,(a,b) in enumerate(((3.4,.7),(2.6,.5),(1.1,3.2))): build(f'broken_{i}',wall(L,3.3,seed=10+i,top=lambda x,a=a,b=b,i=i:a+(b-a)*x/L+noise.noise(Vector((x*1.3,i*7,0)))*.9),core=[((-L/4,0,min(a,3)*.33),(L*.45,.45,min(a,3)*.6)),((L/4,0,min(b,3)*.33),(L*.45,.45,max(.2,min(b,3)*.6)))])
-    build('broken_high',wall(L,6.4,T=1.3,seed=21,top=lambda x:6.4-1.1*x+noise.noise(Vector((x*1.1,5,0)))*1.6),core=[((-.8,0,2.0),(2.2,.7,3.6)),((1.1,0,1.0),(1.6,.7,1.8))],pieces=14)
-    def win(cx,cz,w,h): x=abs(cx-L/2); return x<.62+w*.28 and 1.15<cz<3.0 and (cz<2.3 or (x**2+(cz-2.3)**2)**.5<.75)
-    B=wall(L,4.4,seed=31,hole=win); ringarch(B,0,2.3,.62,.95,7,.3); B.append(((0,0,1.08),(1.6,1.05,.18),None)); [B.append(((sx*.77,0,1.45+k*.42),(.3,.95,.41),None)) for sx in(-1,1) for k in range(3)]; build('window',B)
-    def door(cx,cz,w,h): x=abs(cx-3); return x<1.35+w*.3 and (cz<2.7 or (x**2+(cz-2.7)**2)**.5<1.75)
-    B=wall(6,6.4,T=1.3,seed=33,hole=door,cren=True); ringarch(B,0,2.7,1.35,1.5,11,.42); [B.append(((sx*1.58,0,.24+k*.45),(.46,1.5,.44),None)) for sx in(-1,1) for k in range(6)]; build('gate',B,pieces=16)
-    def tower(H,Rr,seed,top=None):
-        r=random.Random(seed); B=[]
-        for i,z,h in courses(H):
-            n=int(2*math.pi*Rr/.86); 
-            for k in range(n):
-                a=(k+(i%2)*.5+r.uniform(-.06,.06))*2*math.pi/n; x,y=math.cos(a)*Rr,math.sin(a)*Rr
-                if y<0 and abs(x)<.85 and z<2.4: continue
-                if (i%11 in(6,7,8)) and k%int(n/5)==0: continue
-                if top and z>top(a)+r.uniform(-.3,.3): continue
-                B.append(((x,y,z+h/2),(.95+r.uniform(-.03,.05),2*math.pi*Rr/n*1.015,h-.02),Euler((0,0,a))))
+    nn=lambda x,q,f=1.3:noise.noise(Vector((x*f,q,0)))
+    def cap(f,L,z=None,k=.24,T=.85,n=1): # loose stones left on a broken top
+        B=[]; r=random.Random(int(f(0)*97)+n)
+        for i in range(int(L/k)):
+            x=(i+.5)*k-L/2
+            if r.random()<.62: rubble(B,r,x,r.uniform(-T*.2,T*.2),f(x)-.16,1,(.13,.30))
         return B
-    build('tower',tower(13,3.6,41,lambda a:11.8+1.9*math.sin(a*1+.7)+1.1*math.sin(a*3)),pieces=30); build('tower_stub',tower(6,3.6,43,lambda a:3.6+2.1*math.sin(a+2)+.9*math.sin(a*4)),pieces=16)
+    def low(name,top,seed,hole=None,extra=[],H=3.75,pieces=9): rbuild(name,lambda M,c:rwall(M,'A',-L/2-.04,L/2+.04,.80,H,top,hole,step=.42 if c else .058,coarse=c),cap(top,L,n=seed)+extra,lambda:chunks(name,'A',L,.80,top,hole,3,3,seed))
+    low('wall',lambda x:3.25+nn(x,2.2)*.42,1); low('wall_b',lambda x:3.05+nn(x,8.1)*.75-.5*max(0,1-abs(x-.6)/.9),2)
+    for i,(a,b) in enumerate(((3.4,.7),(2.6,.5),(1.1,3.2))): low(f'broken_{i}',lambda x,a=a,b=b,i=i:max(.3,a+(b-a)*(x+L/2)/L+nn(x,i*7+.5)*.9),10+i)
+    def win(x,z): x=abs(x); return x<.66 and 1.15<z<2.35 or (x*x+(z-2.32)**2)**.5<.70 and z>=2.3
+    B=[]; ringarch(B,0,2.3,.62,.95,7,.3); B.append(((0,0,1.08),(1.6,1.05,.18),None,None,{'warp':.012})); [B.append(((sx*.77,0,1.45+k*.42),(.3,.95,.41),None,None,{'warp':.014,'cov':1})) for sx in(-1,1) for k in range(3)]; low('window',lambda x:4.2+nn(x,4.4)*.55-.35*abs(x),31,win,B,4.6)
+    def cren(M,c,X0,X1,H,T,seed,skip=.16):
+        r=random.Random(seed); n=int((X1-X0)/1.3); w=(X1-X0)/n
+        for k in range(n):
+            u=r.random(); hh=H+(.80 if u<.62 else .42 if u<1-skip else 0); a=X0+(k+.5)*w; q=r.uniform(.32,.37)
+            if hh>H: rwall(M,'B',a-q,a+q,.40,hh+.25,lambda x,hh=hh,k=k:hh+nn(x,k*3+seed,3)*.13,None,step=.35 if c else .06,y=T/2-.22,z0=H-.02,uo=.31*k,coarse=c,bulge=.008)
+    def ledge(H,T,x0,x1,seed): r=random.Random(seed); n=int((x1-x0)/.8); return [((x0+(k+.5)*(x1-x0)/n,-.10,H+.02),((x1-x0)/n-.012,T+.30,.13),Euler((r.uniform(-.012,.012),r.uniform(-.012,.012),r.uniform(-.02,.02))),None,{'warp':.018}) for k in range(n) if r.random()<.93]
+    Hh=6.4; TH=1.25
+    rbuild('wall_high',lambda M,c:(rwall(M,'B',-L/2-.04,L/2+.04,TH,Hh,None,None,step=.5 if c else .066,coarse=c),cren(M,c,-L/2,L/2,Hh,TH,3)),ledge(Hh,TH,-L/2,L/2,3),lambda:chunks('wall_high','B',L,TH,lambda x:Hh,None,5,3,3))
+    bh=lambda x:6.2-1.1*(x+L/2)+nn(x,5,1.1)*1.7; rbuild('broken_high',lambda M,c:rwall(M,'B',-L/2-.04,L/2+.04,TH,Hh+.6,bh,None,step=.5 if c else .066,coarse=c),cap(bh,L,T=1.2,n=5)+cap(bh,L,T=1.2,n=6),lambda:chunks('broken_high','B',L,TH,bh,None,5,3,21))
+    def door(x,z): x=abs(x); return x<1.42 and z<2.75 or z>=2.7 and (x*x+(z-2.7)**2)**.5<1.46
+    B=ledge(Hh,TH,-3,3,8); ringarch(B,0,2.7,1.35,1.5,13,.42); [B.append(((sx*(1.58+(.10 if k%2 else 0)),0,.24+k*.45),(.46+(.2 if k%2 else 0),1.5,.44),None,None,{'warp':.018,'cov':1})) for sx in(-1,1) for k in range(6)]
+    rbuild('gate',lambda M,c:(rwall(M,'B',-3,3,TH,Hh,None,door,step=.5 if c else .066,coarse=c),cren(M,c,-3,3,Hh,TH,9)),B,lambda:chunks('gate','B',6,TH,lambda x:Hh,door,5,5,33))
+    def tower(name,H,Rr,seed,top,pieces):
+        T_=.95; n6=6; cir=n6*4.; r=random.Random(seed); sl=[(i*cir/5+1.1+r.uniform(-.8,.8),2.6+3.1*j+r.uniform(-.3,.3)) for j in range(int(H/3.1)) for i in range(5) if (i+j)%2==0]; D0=cir*.75 # the way in faces -y
+        def hole(x,z): w=(x-D0+cir/2)%cir-cir/2; return abs(w)<.98 and z<2.35 or any(abs((x-a+cir/2)%cir-cir/2)<.12 and b<z<b+1.15 for a,b in sl)
+        def pl(a,b,c): t=a/cir*2*math.pi; R_=Rr+b; return np.stack([np.cos(t)*R_,np.sin(t)*R_,c],-1)
+        f=lambda x:top(x/cir*2*math.pi); B=[]
+        for k in range(6):
+            for sx in(-1,1): a=(D0+sx*(1.10+(.09 if k%2 else 0)))/cir*2*math.pi; B.append(((math.cos(a)*Rr,math.sin(a)*Rr,.2+k*.40),(1.12,.32+(.18 if k%2 else 0),.39),Euler((0,0,a)),None,{'warp':.016,'cov':1}))
+        a=D0/cir*2*math.pi; B.append(((math.cos(a)*Rr,math.sin(a)*Rr,2.56),(1.16,2.5,.40),Euler((0,0,a)),None,{'warp':.02}))
+        for x,z in sl:
+            if z+1.2>f(x): continue
+            a=x/cir*2*math.pi; ux,uy=-math.sin(a),math.cos(a); cx,cy=math.cos(a)*Rr,math.sin(a)*Rr; [B.append(((cx+ux*sx*.20,cy+uy*sx*.20,z+.575),(1.0,.20,1.2),Euler((0,0,a)),None,{'warp':.01,'cov':1})) for sx in(-1,1)]; [B.append(((cx,cy,z+q),(1.01,.62,.20),Euler((0,0,a)),None,{'warp':.012})) for q in(-.06,1.22)]
+        for i in range(int(cir/.34)):
+            x=(i+.5)*.34; a=x/cir*2*math.pi; q=[]; rubble(q,r,0,0,f(x)-.14,1,(.15,.34)); b=q[0]; o=r.uniform(-.25,.25); r.random()<.7 and B.append(((math.cos(a)*(Rr+o),math.sin(a)*(Rr+o),b[0][2]),)+b[1:])
+        dB=[]; [dB.append(((math.cos(a:=(k+(i%2)*.5)*2*math.pi/n)*Rr,math.sin(a)*Rr,z+h/2),(.95,2*math.pi*Rr/n,h-.014),Euler((0,0,a)),None,{'warp':.022})) for i,z,h in courses(H) for n in[int(2*math.pi*Rr/.8)] for k in range(n) if z<top((k+(i%2)*.5)*2*math.pi/n) and not hole((k+(i%2)*.5)/n*cir,z+.1)]
+        rbuild(name,lambda M,c:rwall(M,'B',0,cir,T_,H+1.2,f,hole,step=.6 if c else .085,place=pl,caps=False,coarse=c,ring=True),B,dB,keep=.5,pieces=pieces)
+    tower('tower',13,3.6,41,lambda a:11.8+1.9*math.sin(a+.7)+1.1*math.sin(a*3),30); tower('tower_stub',6,3.6,43,lambda a:3.6+2.1*math.sin(a+2)+.9*math.sin(a*4),16)
     def col(H,brk=None):
         B=[((0,0,.16),(1.35,1.35,.32),None),((0,0,.42),(1.12,1.12,.24),None)]; z=.55; i=0
-        while z<H: h=.62+.1*(i%3); [B.append(((0,0,z+h/2),(.84,.84,h-.012),Euler((0,0,q)))) for q in(0,math.pi/4)]; z+=h; i+=1
+        while z<H: h=.62+.1*(i%3); tw=R.uniform(-.05,.05); ox,oy=R.uniform(-.018,.018),R.uniform(-.018,.018); [B.append(((ox,oy,z+h/2),(.84,.84,h-.012),Euler((0,0,q+tw)),None,{'warp':.012,'cov':1})) for q in(0,math.pi/4)]; z+=h; i+=1
         if not brk: B+=[((0,0,z+.12),(1.1,1.1,.24),None),((0,0,z+.36),(1.4,1.4,.26),None)]
         return B
     build('column',col(5)); build('column_b',col(2.4,1),pieces=4)
@@ -140,7 +264,9 @@ if __name__=='__main__':
                 for k in range(3): B.append(((sx*3.55,0,.25+k*.5),(1.1,1.15,.49),None))
                 continue
             z=0
-            for k in range(11): B.append(((sx*3.55+(.0),0,z+.24),(1.1 if k%2 else .98,1.15 if k%2 else 1.05,.47),None)); z+=.475
+            for k in range(11):
+                a,b_=(1.1,1.15) if k%2 else (.99,1.06); f=R.uniform(.38,.62); q=[((sx*3.55+a*(f-1)/2,0,z+.24),(a*f-.012,b_,.46)),((sx*3.55+a*f/2,0,z+.24),(a*(1-f)-.012,b_,.46))] if k%2 else [((sx*3.55,b_*(f-1)/2,z+.24),(a,b_*f-.012,.46)),((sx*3.55,b_*f/2,z+.24),(a,b_*(1-f)-.012,.46))]
+                [B.append((c,z_,Euler((R.uniform(-.01,.01),R.uniform(-.01,.01),R.uniform(-.018,.018))),None,{'warp':.013,'m':.05,'mx':.05,'cov':1})) for c,z_ in q]; z+=.475
             B.append(((sx*3.55,0,z+.1),(1.35,1.4,.2),None))
         ringarch(B,0,5.42,3.0,1.0,8,.55,pointed=1.5,skip=(lambda q:q[1]>0 or q[0]>.95) if half else (lambda q:False)); return B
     build('nave',nave(),pieces=16); build('nave_half',nave(True),pieces=9)
@@ -164,7 +290,7 @@ if __name__=='__main__':
     for i,(s,nm) in enumerate((((1.5,.8,4.6),'menhir_a'),((1.9,.9,3.6),'menhir_b'),((4.4,1.2,.95),'lintel'))): o=blob(nm,s,5,.16,.9,'rock'); P.base(o); P.export([o,P.deci(o,1500)],'ruin_'+nm)
     o=blob('rubblestone',(.6,.5,.4),3,.06,2.5,'rock'); P.export([o,P.deci(o,120)],'ruin_rubblestone')
     for v in range(2):
-        r=random.Random(60+v); build(f'rubble_{v}',[((r.gauss(0,.8),r.gauss(0,.7),max(.08,.55*math.exp(-(q%9)*.3)*r.random()+.05)),(r.uniform(.3,.8),r.uniform(.25,.5),r.uniform(.2,.38)),Euler((r.uniform(-.6,.6),r.uniform(-.6,.6),r.uniform(0,3)))) for q in range(26)],pieces=0,rough=.03,bev=.06)
+        r=random.Random(60+v); build(f'rubble_{v}',[((r.gauss(0,.8),r.gauss(0,.7),max(.08,.55*math.exp(-(q%9)*.3)*r.random()+.05)),(r.uniform(.3,.8),r.uniform(.25,.5),r.uniform(.2,.38)),Euler((r.uniform(-.6,.6),r.uniform(-.6,.6),r.uniform(0,3))),None,{'warp':.055}) for q in range(26)],pieces=0,rough=.03,bev=.06)
     # graves
     build('grave_a',[((0,0,.62),(.72,.16,1.24),Euler((.05,.03,0)))]+[((0,-.02,.05),(.95,.4,.16),None)],bev=.06,pieces=2); B=[((0,0,.75),(.24,.18,1.5),None),((0,0,1.12),(.82,.17,.24),None),((0,0,.1),(.7,.5,.2),None)]; ringarch(B,0,1.12,.27,.12,12,.08,a0=0,a1=2*math.pi); build('grave_b',B,bev=.03,rough=.01,pieces=3)
     # wicklight shrine
@@ -175,6 +301,7 @@ if __name__=='__main__':
     for k in range(5): a=2*math.pi*k/5+.3; B.append(((math.cos(a)*1.72,math.sin(a)*1.72,.95),(.05,.05,1.9),Euler((.05*math.sin(a),-.05*math.cos(a),0)),'iron')); B.append(((math.cos(a)*1.75,math.sin(a)*1.75,1.93),(.2,.2,.04),None,'iron')); B.append(((math.cos(a)*1.75,math.sin(a)*1.75,2.06),(.085,.085,.24),None,'wax'))
     build('shrine',B,pieces=0,rough=.012,bev=.03)
     build('altar',[((0,0,.12),(2.8,1.5,.24),None),((-.8,0,.62),(.5,.8,.8),None),((.8,0,.62),(.5,.8,.8),None),((0,0,1.12),(2.5,1.15,.22),None)],pieces=4)
+    if os.environ.get('STONE'): print('@@ DONE'); sys.exit()
     # timber
     r=random.Random(3); B=[((-2+.17+k*.31,r.uniform(-.04,.04),1.3+r.uniform(-.2,.2)),(.26,.24,2.8),Euler((r.uniform(-.05,.05),r.uniform(-.04,.04),r.random()*3)),'bark') for k in range(13)]+[((0,.18,.8),(4.1,.1,.14),None,'wood'),((0,.18,1.9),(4.1,.1,.14),None,'wood')]; build('palisade',B,rough=.012,bev=.09,pieces=8)
     B=[((0,0,.045),(.07,.07,.09),None,'iron')]
