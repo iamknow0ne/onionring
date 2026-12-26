@@ -1,0 +1,7 @@
+#!/bin/bash
+# lake.sh <out>: fall through the ice by day, then dodge Ysolde's bolts by night
+cd "$(dirname "$0")/.."; C(){ python3 Tools/u.py cs "$1"; }
+C 'AudioListener.volume=0; Gloam.Inp.bot=true; Gloam.Inp.botDown.Clear(); var g=Gloam.Game.I; g.meta=new Gloam.Meta(); g.Begin(); Gloam.Dbg.clock=true; Gloam.Cfg.C.auto=false; Gloam.Cfg.C.resMin=Gloam.Cfg.C.resMax=1; g.Apply(); foreach(var c in UnityEngine.Object.FindObjectsByType<Canvas>()) c.enabled=false; Gloam.Sky.I.hour=g.hour=11; g.Warp(new Vector3(270,0,150)); Gloam.Player.I.yaw=30; Gloam.Cam.I.Snap(30); return 1;' >/dev/null; sleep 4
+C 'var p=Gloam.Player.I; Gloam.Lake.Smash(p.transform.position,2.8f); Gloam.Game.fast=.2f; return p.transform.position+" on "+Gloam.Lake.On(p.transform.position);'; for i in 1 2 3 4; do python3 Tools/u.py shot l$i "" 1 >/dev/null; done
+C 'Gloam.Game.fast=1; var g=Gloam.Game.I; g.Hub(); g.Begin(); g.TestBoss("ysolde",12); Gloam.Player.I.maxHp=Gloam.Player.I.hp=900; foreach(var c in UnityEngine.Object.FindObjectsByType<Canvas>()) c.enabled=false; return 1;' >/dev/null; sleep 8; C 'var b=Gloam.Game.I.boss; b.GetType(); var o=b.Center+b.Fwd; var d=(Gloam.Player.I.Center-o).normalized; for(int i=-2;i<=2;i++) Gloam.Shot.Fire(b,o,Quaternion.Euler(0,i*10,0)*d*19,"ice",1,.25f,null).el="ice"; Gloam.Game.fast=.12f; return 1;' >/dev/null; for i in 5 6; do python3 Tools/u.py shot l$i "" .9 >/dev/null; done; C 'Gloam.Game.fast=1; return 1;' >/dev/null
+sh Tools/sheet.sh $1 l1 l2 l3 l4 l5 l6 l6

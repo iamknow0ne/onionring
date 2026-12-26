@@ -15,10 +15,14 @@ Shader "Gloam/Fx" {
  float4 frag(V i):SV_Target{ float t=_GClimate.z; float4 k=1; float2 u=i.uv.xy; int m=(int)(_Mode+.5);
   if(m==0) k=SAMPLE_TEXTURE2D(_Tex,sampler_Tex,u*_Tex_ST.xy+_Tex_ST.zw+_Scroll.xy*t); if(m==0&&_LumA>.5){ k.a=saturate(max(k.r,max(k.g,k.b))*1.15); k.rgb=1; }
   else if(m==1){ float d=length(u*2-1); k.a=pow(saturate(1-d),2); }
-  else if(m==2){ float d=length(u*2-1); k.a=smoothstep(.62,.93,d)*smoothstep(1,.95,d)*(.5+.5*f2(u*7)); }
+  else if(m==2){ float d=length(u*2-1); float an=atan2(u.y-.5,u.x-.5); float br=f2(float2(an*5,d*3-t*.6)); k.a=smoothstep(1,.965,d)*(pow(smoothstep(.55,.965,d),7)*(.35+1.1*br)+pow(smoothstep(.3,.95,d),3)*.05); }
   else if(m==3){ float d=abs(u.x*2-1); k.a=pow(saturate(1-d),1.6)*(.45+.55*f2(float2(u.x*3,u.y*4-t*1.7))); }
-  else if(m==4){ float3 P=GetAbsolutePositionWS(i.w); float a=atan2(P.x-_GRing.x,P.z-_GRing.y)*30; float n=f2(float2(a*.8+t*.35,P.y*.10-t*.35))*f2(float2(a*.23-t*.1,P.y*.035-t*.12))*2.3; k.a=saturate(n-.18)*smoothstep(1,.25,u.y)*smoothstep(-.02,.02,u.y); k.rgb=lerp(float3(.95,.22,.05),float3(1.0,.42,.12),n)*(1+3*pow(saturate(n-.55),2)); }
-  else if(m==5){ float e=u.y; float n=f2(float2(u.x*3.5-t*2,u.y*9)); k.a=pow(smoothstep(.1,1,u.x),1.6)*(pow(e,3.2)*.85+.10*e)*(.25+1.1*n)*smoothstep(1,.965,e); }
+  else if(m==4){ float3 P=GetAbsolutePositionWS(i.w); float a0=atan2(P.x-_GRing.x,P.z-_GRing.y),a=abs(a0)*30; a+=(a0>0?1:0)*4*smoothstep(0,5,a)*smoothstep(94.2,89,a); /* mirrored at two points and pulled apart in between: no seam, no symmetry */ // the storm: warped sheets of fire climbing out of a low, dense root, with embers torn loose
+   float2 q=float2(a*.17,P.y*.062-t*.21); float2 w=float2(f2(q*1.6+float2(t*.06,3)),f2(q*1.6+float2(9.2,-t*.05)))-.5; float n=f2(q+w*1.5); float d=f2(q*float2(4.6,2.6)+w*3.4-float2(0,t*.34)); float hh=saturate(u.y);
+   float f=n*1.22+d*.52-.50-hh*.62+.34*smoothstep(.30,0,hh); float body=smoothstep(.05,.72,f); float hot=smoothstep(.42,.95,f);
+   k.rgb=lerp(float3(.62,.055,.008),float3(1.0,.26,.040),smoothstep(.1,.8,f))+float3(1.1,.62,.20)*hot*hot; k.a=body*body*(.30+.75*d)*smoothstep(-.02,.02,u.y)*smoothstep(1,.55,hh);
+   float2 c0=float2(a*1.15+w.x*3,P.y*1.15-t*2.6); float2 ci=floor(c0); float hs=h2(ci); float2 jt=float2(h2(ci+4.7),h2(ci+8.3))-.5; float em=step(.86,hs)*smoothstep(.09,.0,length((frac(c0)-.5-jt*.7)*float2(1,.5)))*smoothstep(.42,.05,hh); k.rgb=lerp(k.rgb,float3(4.5,1.35,.22),em); k.a=max(k.a,em*.95); }
+  else if(m==5){ float e=u.y; float x=saturate(u.x); float st=n2(float2(e*34,x*1.6))*.6+n2(float2(e*90+7,x*2.4))*.4; st=smoothstep(.38,.92,st); float tail=x*x*x; float lip=pow(e,14)*smoothstep(1,.985,e); k.a=tail*(lip*1.25+pow(e,2.6)*(.10+1.15*st*x))*smoothstep(1,.90,e+.10*(1-x)); }
   else if(m==6){ float n=f2(u*5+i.uv.z*13); float d=length(u*2-1); float q=1-d+ (n-.5)*1.1; k.a=smoothstep(.25,.38,q); k.rgb=lerp(float3(.105,.004,.003),float3(.06,.002,.002),smoothstep(.35,.9,q)); }
   else if(m==7){ float d=abs(u.y*2-1); k.a=saturate(pow(saturate(1-d),1.4)*1.3); k.rgb=lerp(float3(.45,.6,1),1,pow(saturate(1-d),3)); }
   float3 c=k.rgb*i.c.rgb; c+=_Core*pow(k.a,4)*max(i.c.r,max(i.c.g,i.c.b));
