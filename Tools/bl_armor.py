@@ -176,6 +176,165 @@ for i in range(m):
     for j in range(n):
         if True: b=i*(n+1)+j; F.append((b,b+1,b+n+2,b+n+1)[::-1])
 finish('cloak__cloak__cloak',V,F,np.array(U),0,180)
+
+# ---- six more ways to dress. wolf, gate, thorn, lamplighter, crow, horned
+def raw(name,V,F,U=None,thick=0,sharp=38,mir=False,nz=0): finish(name,V,F,np.array(U) if U is not None else None,thick,sharp,mir,nz)
+def tufts(name,N,place,ln,wd,seed=2,down=.75,jit=.5,mir=False,bend=.02):   # place(a,t)->point, outward
+    r=random.Random(seed); V=[];F=[];U=[]
+    for i in range(N):
+        c,o=place(r.uniform(-pi,pi),r.random()); 
+        if c is None: continue
+        d=(o*.55-Z*down+Vector((r.uniform(-jit,jit),r.uniform(-jit,jit),r.uniform(-.2,.2)))).normalized(); s_=d.cross(o); 
+        if s_.length<1e-3: continue
+        s_.normalize(); l=r.uniform(*ln); w=r.uniform(*wd); b=len(V); u=r.random()*3
+        for k,(q,ww) in enumerate(((0,1),(.45,.85),(1,.05))): m=c+d*l*q-Z*bend*q*q; V+=[tuple(m-s_*w*ww+o*.004),tuple(m+s_*w*ww+o*.004)]; U+=[(u,q*.3),(u+.05,q*.3)]
+        F+=[(b,b+1,b+3,b+2),(b+2,b+3,b+5,b+4)]
+    raw(name,V,F,U,0,180,mir)
+def cone(name,base,tip,r0,n=8,sx=1,mir=False,curve=None,seg=6,power=1.0,r1=.0006):
+    base=Vector(base); tip=Vector(tip); V=[];F=[];U=[]; k=(tip-base).normalized(); u=k.orthogonal().normalized(); w=k.cross(u)
+    for i in range(seg+1):
+        t=i/seg; c=base.lerp(tip,t)+(Vector(curve)*math.sin(t*pi) if curve else Vector()); rr=r0*(1-t)**power+r1
+        for j in range(n): a=2*pi*j/n; V.append(tuple(c+(u*math.cos(a)*sx+w*math.sin(a))*rr)); U.append((a*.05,t*.2))
+    for i in range(seg):
+        for j in range(n): F.append((i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j))
+    raw(name,V,F,U,0,50,mir)
+def many(name,parts,mt_w,mir=False):   # weld several cones/rods into one named piece
+    pass
+def rod(P3,r,n=6):
+    V=[];F=[];U=[]; P3=[Vector(p) for p in P3]; N=len(P3); u=None; ln=0
+    for i,p in enumerate(P3):
+        t=(P3[min(N-1,i+1)]-P3[max(0,i-1)]).normalized(); u=(u-t*u.dot(t)).normalized() if u else t.orthogonal().normalized(); v=t.cross(u); ln+=(p-P3[i-1]).length if i else 0; q=r(i/(N-1)) if callable(r) else r
+        for k in range(n): a=2*pi*k/n; V.append(tuple(p+(u*math.cos(a)+v*math.sin(a))*q)); U.append((a*.02,ln))
+    for i in range(N-1):
+        for k in range(n): F.append((i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k))
+    return V,F,U
+def merge(L):
+    V=[];F=[];U=[]
+    for v,f,u in L: b=len(V); V+=v; F+=[tuple(i+b for i in q) for q in f]; U+=u
+    return V,F,U
+def hit(tree,c,d,R=.6):   # the point on the body seen from outside along -d
+    h=tree.ray_cast(c+d*R,-d,R); return h[0]
+# wolf: the upper half of the animal, worn as a hood
+WS=sup(.128,.150,.165,.22,2.1)
+def wolfadd(v,a): return .010+.062*g(a,0,.40)*g(v,.50,.26)+.050*g(a,0,.26)*g(v,.42,.16)+.012*g(abs(a),.62,.2)*g(v,.72,.2)
+dome('wolfhead__Head__fur',WS,.20,pi/2-.001,n=60,m=26,add=wolfadd,keep=lambda v,a:True,thick=.006,rim=0,sharp=80,nz=.004); dome('wolfside__Head*.8+Neck*.2__fur',WS,-.95,.24,n=60,m=18,add=lambda v,a:.008+.02*max(0,-math.cos(a)),keep=lambda v,a:abs(a)>1.0-.12*math.sin(v*9),thick=.006,rim=0,sharp=80,nz=.005)
+def wp(a,t):
+    v=-.95+t*(pi/2+.9)
+    if v<.22 and abs(a)<1.05: return None,None
+    r_,d=WS(v,a); return hc+d*(r_+(wolfadd(v,a) if v>.2 else .012)),(d+Vector((0,.5,.15))).normalized()
+tufts('wolftuft__Head__fur',1500,wp,(.030,.062),(.005,.010),5,.45,.35)
+for i,(x,z) in enumerate(((.060,.150),)): cone('wolfear_l__Head__fur',hc+Vector((.066,.010,.140)),hc+Vector((.098,.022,.225)),.034,8,.45,True,seg=5,power=.8)
+L=[]
+for s_ in(-1,1):
+    for q,l in((.026,.030),(.052,.018),(.068,.014)): c=hc+Vector((s_*q,-.150-.045*(1-q/.075)-.035,.058+.02*(q/.07))); L.append(rod([c,c+Vector((0,-.004,-l*.6)),c+Vector((0,.004,-l))],lambda t:.0052*(1-t)+.0006,6))
+raw('wolffang__Head__bone',*merge(L),0,60); cone('wolfnose__Head__black',hc+Vector((0,-.205,.082)),hc+Vector((0,-.243,.078)),.020,8,1.2,seg=4,power=.45)
+for s_ in(1,): dome('wolfeye_l__Head__black',sup(.012,.012,.009,.009),-pi/2+.05,pi/2-.05,n=10,m=5,c=hc+Vector((.046,-.158,.118)),thick=0,rim=0) ; 
+q=PC[-1]; W2=[(-v.co.x,v.co.y,v.co.z) for v in q.data.vertices]; raw('wolfeye_r__Head__black',W2,[tuple(p.vertices)[::-1] for p in q.data.polygons],[(0,0)]*len(W2),0,60)
+# pelts at the waist, wrists and shins
+tufts('peltskirt__skirt__fur',1700,lambda a,t:(Vector((math.sin(a)*(.185+.055*t+.02*abs(math.sin(a))),.014-math.cos(a)*(.165+.06*t),1.05-.24*t)),Vector((math.sin(a),-math.cos(a),.2)).normalized()),(.06,.12),(.007,.014),7); shell('peltbase__skirt__leather',Vector((0,.012,1.07)),Vector((0,.018,.76)),torso,56,14,lambda t,a:.012+.055*t,rad=lambda t,a:.165+.02*abs(math.sin(a)),rim=0,thick=.003,nz=.004,ln=ragged(4,.25),sharp=70)
+tufts('furcuff_l__LeftLowerArm__fur',420,lambda a,t:(la+fd*(.05+.10*t)+(Z*math.cos(a)+Y*math.sin(a))*(.050-.006*t),(Z*math.cos(a)+Y*math.sin(a)-fd*.8).normalized()),(.035,.065),(.005,.010),9,.15,.35,True); tufts('furshin_l__LeftLowerLeg__fur',620,lambda a,t:(ll+sd*(.05+.20*t)+(X*math.cos(a)+Y*math.sin(a))*(.066-.010*t)+Y*.012*(1-t),(X*math.cos(a)+Y*math.sin(a)).normalized()),(.045,.080),(.006,.011),11,.75,.35,True)
+def strapline(a0_,a1_,z0_,z1_,off_,n=26): 
+    P_=[]
+    for i in range(n+1):
+        t=i/n; a=a0_+(a1_-a0_)*t; d=Vector((math.sin(a),-math.cos(a),0)); c=Vector((0,.026,z0_+(z1_-z0_)*t)); h=torso.ray_cast(c+d*.45,-d,.45); r_=(h[0]-c).length if h[0] else .15; P_.append((c,d,r_+off_))
+    for _ in range(5): P_=[P_[0]]+[(P_[i][0],P_[i][1],max(P_[i][2],(P_[i-1][2]+P_[i+1][2])/2)) for i in range(1,len(P_)-1)]+[P_[-1]]
+    return [c+d*r_ for c,d,r_ in P_]
+def band(name,Pt,w,th,sh=40):
+    V=[];F=[];U=[];ln=0
+    for i,p in enumerate(Pt):
+        t=(Pt[min(len(Pt)-1,i+1)]-Pt[max(0,i-1)]).normalized(); o=Vector((p.x,p.y-.026,0)).normalized(); s_=t.cross(o).normalized(); ln+=(p-Pt[i-1]).length if i else 0
+        for k,(q,h) in enumerate(((-1,0),(1,0),(1,1),(-1,1))): V.append(tuple(p+s_*w*q*.5+o*th*h)); U.append((q*w*.5,ln))
+    for i in range(len(Pt)-1):
+        for k in range(4): F.append((i*4+k,i*4+(k+1)%4,(i+1)*4+(k+1)%4,(i+1)*4+k))
+    raw(name,V,F,U,0,sh)
+band('straps0__skin__leather',strapline(-.75,.95,1.50,1.12,.022),.036,.005); band('straps1__skin__leather',strapline(pi+.95,pi-.75,1.50,1.12,.022)[::-1],.036,.005)
+band('straps2__skin__leather',strapline(.75,-.95,1.50,1.12,.026),.030,.005)
+# gate: a long-snouted bascinet, broad shoulders, plates to the knee
+G_=sup(.110,.138,.172,.16,2.1); dome('bascinet__Head__plate',G_,-.05,pi/2-.001,n=60,m=22,add=lambda v,a:.008+.010*g(a,0,.05)*max(0,v)+.03*max(0,v-.9)**1.5*1.2,keep=lambda v,a:not(v<.20 and abs(a)<1.25)); dome('basvisor__Head__plate',G_,-.95,.24,n=48,m=26,a0=-1.42,a1=1.42,add=lambda v,a:.016+.085*g(a,0,.42)*g(v,-.24,.30)+.006*g(abs(a),1.35,.06),keep=lambda v,a:not(.035<v<.085 and .10<abs(a)<.72) and not(-.55<v<-.12 and .16<a<.60 and (int((v+2)*14)%2==0) and (int((a+2)*13)%2==0))); dome('bashole__Head__black',G_,-.6,.16,m=4,a0=-1.0,a1=1.0,n=20,add=lambda v,a:.004,thick=0,rim=0)
+shell('aventail__UpperChest*.75+Neck*.25__mail',Vector((0,.034,1.40)),Vector((0,.020,1.625)),torso,60,14,lambda t,a:.02+.03*(1-t),rad=lambda t,a:.098+(.075+.085*abs(math.sin(a)))*(1-t)**.9,rim=0,thick=0,nz=.002,sharp=80); dome('baspivot_l__Head__trim',sup(.016,.016,.016,.016),-pi/2+.05,pi/2-.05,n=12,m=6,c=hc+Vector((.120,-.008,.012)),thick=0,rim=0); q=PC[-1]; raw('baspivot_r__Head__trim',[(-v.co.x,v.co.y,v.co.z) for v in q.data.vertices],[tuple(p.vertices)[::-1] for p in q.data.polygons],[(0,0)]*len(q.data.vertices),0,60)
+cap('gatepauld_l__LeftUpperArm*.4+LeftShoulder*.6__plate',ua+ad*-.004+Z*.012,(Z*.95+ad*.50),.146,1.42,34,12,sx=1.08,sz=.90,flare=.16,mir=True,ridge=.010); cap('gaterim_l__LeftUpperArm*.4+LeftShoulder*.6__trim',ua+ad*-.004+Z*.012,(Z*.95+ad*.50),.1495,.36,24,4,sx=1.08,sz=.90,mir=True)
+V=[];F=[];U=[]   # the raised guard beside the neck
+for i in range(9):
+    for j in range(13): a=-1.25+2.5*j/12; t=i/8; V.append((.128+.030*math.cos(a)-.018*t,.024-math.sin(a)*.115,1.545+.105*t*math.cos(a*.9)+.008)); U.append((a*.12,t*.1))
+for i in range(8):
+    for j in range(12): b=i*13+j; F.append((b,b+1,b+14,b+13))
+raw('haute_l__LeftShoulder*.5+UpperChest*.5__plate',V,F,U,.005,50,True)
+for i in range(4): shell(f'lames{i}_l__LeftUpperLeg*.75+Hips*.25__plate',ul+Vector((.030,0,.010-.072*i)),ul+Vector((.044,0,-.075-.072*i)),legsL,16,4,lambda t,a,i=i:.050+.004*i+.008*t,a0=-.95,a1=1.35,sm=8,rim=.004,mir=True)
+cap('knuckle_l__LeftHand__plate',ha+fd*.075+Z*.018,Z,.046,1.15,16,6,sx=.9,sy=1.0,sz=.55,mir=True)
+# thorn: an iron cage for the head, wire, manacles and chain
+L=[]
+for v in(-.72,-.05,.52):
+    P_=[]; 
+    for j in range(41): a=2*pi*j/40; r_,d=sup(.118,.146,.158,.20,2.2)(v,a); P_.append(hc+d*(r_+.012))
+    L.append(rod(P_,.0058,6))
+for j in range(10):
+    a=2*pi*(j+.5)/10; P_=[]
+    for i in range(15): v=-.95+(pi/2+.92)*i/14; r_,d=sup(.118,.146,.158,.20,2.2)(v,a); P_.append(hc+d*(r_+.014))
+    L.append(rod(P_,.0048,6))
+raw('cage__Head__plate',*merge(L),0,60); L=[]; r=random.Random(12)
+for j in range(34):
+    a=r.uniform(-pi,pi); v=r.choice((-.72,-.05,.52)); r_,d=sup(.118,.146,.158,.20,2.2)(v,a); c=hc+d*(r_+.012); L.append(rod([c,c+d*.018,c+d*r.uniform(.030,.055)+Z*.006],lambda t:.0042*(1-t)+.0005,5))
+raw('cagespike__Head__plate',*merge(L),0,60); L=[]
+for k in range(3): L.append(rod([Vector((math.sin(a)*(.121+.006*math.sin(a*7+k*2.1)),hc.y-math.cos(a)*(.150+.006*math.sin(a*7+k*2.1)),ez+.052+.010*math.cos(a*7+k*2.1))) for a in [2*pi*j/72 for j in range(73)]],.0036,5))
+for j in range(26): a=2*pi*j/26; d=Vector((math.sin(a),-math.cos(a),r.uniform(-.7,.9))).normalized(); c=Vector((math.sin(a)*.125,hc.y-math.cos(a)*.154,ez+.052)); L.append(rod([c,c+d*r.uniform(.02,.034)],lambda t:.0030*(1-t)+.0004,5))
+raw('wire__Head__plate_rust',*merge(L),0,60)
+def chainlinks(Pt,rl=.011,rw=.0032):   # links laid along a line, each turned a quarter from the last
+    L_=[]; n=len(Pt)
+    for i in range(n-1):
+        p=(Pt[i]+Pt[i+1])/2; t=(Pt[i+1]-Pt[i]).normalized(); o=Vector((p.x,p.y-.026,0)).normalized(); s_=t.cross(o).normalized(); q=s_ if i%2==0 else (o*.8+s_*.6).normalized(); L_.append(rod([p+t*math.cos(b)*rl*1.45+q*math.sin(b)*rl*.8+o*.004 for b in [2*pi*k/12 for k in range(13)]],rw,5))
+    return L_
+def resamp(P_,st):
+    out_=[P_[0]]; acc=0
+    for i in range(1,len(P_)):
+        a_,b_=P_[i-1],P_[i]; l=(b_-a_).length
+        while acc+l>=st: f=(st-acc)/l; a_=a_.lerp(b_,f); out_.append(a_); l=(b_-a_).length; acc=0
+        acc+=l
+    return out_
+raw('chains__skin__plate_rust',*merge(chainlinks(resamp(strapline(-.75,1.0,1.51,1.10,.016,40),.019))+chainlinks(resamp(strapline(.75,-1.0,1.51,1.10,.024,40),.019))+chainlinks(resamp(strapline(-pi,pi,1.16,1.16,.020,60),.019))+chainlinks(resamp(strapline(pi+.9,pi-.9,1.50,1.12,.018,40),.019))),0,60)
+shell('manacle_l__LeftLowerArm__plate_rust',ha-fd*.085,ha-fd*.030,armL,26,4,lambda t,a:.016+.004*(abs(t-.5)>.3),sm=8,mir=True,front=Z,rim=.004); c0=ha-fd*.058-Z*.050; raw('mchain_l__LeftLowerArm__plate_rust',*merge(chainlinks([c0-Z*.018*i+Y*.004*math.sin(i) for i in range(8)])),0,60,True)
+shell('anklet_l__LeftLowerLeg__plate_rust',ft+Z*.11,ft+Z*.055,legsL,26,4,lambda t,a:.020+.004*(abs(t-.5)>.3),sm=8,mir=True,rim=.004); raw('ropes__skin__rag',*merge([rod(strapline(-pi,pi,1.075+.012*k,1.078+.012*k,.020,50),.0065,6) for k in range(3)]),0,80)
+# lamplighter: brass hat, blank face with two lit panes, a lamp at the hip
+K_=sup(.112,.140,.150,.14,2.2); dome('kettle__Head__plate',K_,.28,pi/2-.001,n=56,m=16,add=lambda v,a:.012+.008*g(a,0,.06)+.008*g(abs(a),pi,.06))
+V=[];F=[];U=[]; n=56
+for i in range(9):
+    t=i/8
+    for j in range(n): a=2*pi*j/n; r_,d=K_(.16,a); q=Vector((d.x,d.y,0)).normalized(); R_=(r_*math.cos(.16)+.012)+t*(.100-.030*g(a,0,.7)); V.append(tuple(Vector((hc.x,hc.y,hc.z+r_*math.sin(.16)+.022))+q*R_-Z*(.008*t+.034*t*t*(1-.9*g(a,0,.8))-.012*math.sin(a*2)**2*t))); U.append((a*.15,t*.1))
+for i in range(8):
+    for j in range(n): F.append((i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j))
+raw('kettlebrim__Head__plate',V,F,U,.004,50); dome('kettleband__Head__trim',K_,.30,.40,m=2,add=lambda v,a:.0165,rim=0)
+M_=sup(.100,.128,.140,.155,2.3); dome('lampmask__Head__plate',M_,-1.0,.22,n=52,m=26,a0=-1.35,a1=1.35,add=lambda v,a:.012+.018*g(a,0,.16)*g(v,-.18,.22),keep=lambda v,a:((abs(a)-.36)/.19)**2+((v-.0)/.15)**2>1)
+for s_ in(-1,1): V,F,U=[],[],[]; r_,d=M_(.0,s_*.36); c=hc+d*(r_+.004); u_=d.cross(Z).normalized(); w_=u_.cross(d); V=[tuple(c)]+[tuple(c+(u_*math.cos(b)*.027+w_*math.sin(b)*.024)) for b in [2*pi*k/16 for k in range(16)]]; F=[(0,1+k,1+(k+1)%16) for k in range(16)]; F+=[f_[::-1] for f_ in F]; raw(f'lampeye{"_l" if s_>0 else "_r"}__Head__lampglow',V,F,[(0,0)]*17,0,60); raw(f'lamprim{"_l" if s_>0 else "_r"}__Head__trim',*rod([c+d*.006+(u_*math.cos(b)*.028+w_*math.sin(b)*.025) for b in [2*pi*k/20 for k in range(21)]],.0046,6),0,60)
+shell('longcoat__skirt__cloth',Vector((0,.012,1.09)),Vector((0,.03,.30)),torso,88,38,lambda t,a:.034+.125*t**1.0+.012*g(t,.18,.14)+folds(t,a,8,.026,2),rim=0,thick=.0035,nz=.003,ln=ragged(3,.05),keep=lambda t,a:not(t>.06 and abs(a)<.05+.24*t),rad=lambda t,a:.162+.018*abs(math.sin(a)),sharp=70)
+bz=Vector((.205,-.055,.93)); L=[]
+for zz,rr in((.060,.030),(-.050,.034)): L.append(rod([bz+Vector((math.cos(b)*rr,math.sin(b)*rr,zz)) for b in [2*pi*k/16 for k in range(17)]],.005,6))
+for k in range(6): b=2*pi*k/6; L.append(rod([bz+Vector((math.cos(b)*.034,math.sin(b)*.034,-.050)),bz+Vector((math.cos(b)*.036,math.sin(b)*.036,0)),bz+Vector((math.cos(b)*.030,math.sin(b)*.030,.060))],.0032,5))
+L.append(rod([bz+Vector((0,0,z_)) for z_ in(.058,.066,.078,.090)],lambda t:.030*(1-t)**.7+.004,12)); L.append(rod([bz+Vector((0,0,-.050)),bz+Vector((0,0,-.064))],.036,12)); L.append(rod([bz+Vector((-.03*math.cos(b),0,.092+.028*math.sin(b))) for b in [pi*k/10 for k in range(11)]],.0030,5))
+raw('hiplamp__Hips*.6+LeftUpperLeg*.4__trim',*merge(L),0,50); raw('hipglow__Hips*.6+LeftUpperLeg*.4__lampglow',*rod([bz+Vector((0,0,z_)) for z_ in(-.044,-.02,.02,.052)],lambda t:.016+.006*math.sin(t*pi),10),0,60)
+raw('vials__skin__trim',*merge([rod([p,p+Z*.012,p+Z*.040],lambda t:.0085,8) for p in [q+Vector((q.x,q.y-.026,0)).normalized()*.012-Z*.02 for q in strapline(-.62,.80,1.45,1.17,.028,7)]]),0,40)
+# crow: a beak, a wide hat, and a shoulder of feathers
+dome('crowmask__Head__leather',M_,-.95,.30,n=48,m=24,a0=-1.5,a1=1.5,add=lambda v,a:.010+.02*g(a,0,.20)*g(v,-.18,.25),keep=lambda v,a:((abs(a)-.36)/.15)**2+((v-.02)/.13)**2>1)
+cone('beak__Head__leather',hc+Vector((0,-.118,-.030)),hc+Vector((0,-.300,-.115)),.044,12,.72,curve=(0,-.010,.026),seg=10,power=.75); raw('beakrivet__Head__trim',*merge([rod([hc+Vector((s_*.030*(1-t)**.75*1.02,-.118-.182*t-.004*math.sin(t*pi),-.030-.085*t+.026*math.sin(t*pi)+.004)),hc+Vector((s_*(.030*(1-t)**.75+.006),-.118-.182*t,-.028-.085*t+.026*math.sin(t*pi)+.004))],.0040,6) for s_ in(-1,1) for t in(.06,.24,.42,.60)]),0,60)
+for s_ in(-1,1): r_,d=M_(.02,s_*.36); c=hc+d*(r_+.003); u_=d.cross(Z).normalized(); w_=u_.cross(d); raw(f'croweye{"_l" if s_>0 else "_r"}__Head__black',[tuple(c)]+[tuple(c+(u_*math.cos(b)*.023+w_*math.sin(b)*.021)) for b in [2*pi*k/14 for k in range(14)]],[(0,1+k,1+(k+1)%14) for k in range(14)]+[(0,1+(k+1)%14,1+k) for k in range(14)],[(0,0)]*15,0,60); raw(f'crowrim{"_l" if s_>0 else "_r"}__Head__trim',*rod([c+d*.007+(u_*math.cos(b)*.025+w_*math.sin(b)*.023) for b in [2*pi*k/18 for k in range(19)]],.0040,6),0,60)
+dome('hatcrown__Head__leather',sup(.114,.140,.205,.14,2.8),.17,pi/2-.001,n=48,m=16,add=lambda v,a:.012-.020*g(v,1.1,.25)*g(a,0,1.2),nz=.004,sharp=60); V=[];F=[];U=[]
+for i in range(11):
+    t=i/10
+    for j in range(n): a=2*pi*j/n; r_,d=K_(.17,a); q=Vector((d.x,d.y,0)).normalized(); R_=(r_*math.cos(.17)+.012)+t*(.165+.02*math.sin(a*3+1)); V.append(tuple(Vector((hc.x,hc.y,hc.z+r_*math.sin(.17)))+q*R_+Z*(.050*abs(math.sin(a))**2*t*t-.045*t*t*abs(math.cos(a))+.010*math.sin(a*5)*t))); U.append((a*.15,t*.17))
+for i in range(10):
+    for j in range(n): F.append((i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j))
+raw('hatbrim__Head__leather',V,F,U,.004,60,False,.003); dome('hatband__Head__trim',sup(.114,.140,.205,.14,2.8),.18,.26,m=2,add=lambda v,a:.0165,rim=0)
+r=random.Random(21); V=[];F=[];U=[]
+for i in range(620):   # feathers, long ones low, short ones by the neck
+    a=r.uniform(-pi,pi); t=i/620; rx=.225-.115*t+.0*r.random(); ry=.165-.055*t; z=1.455+.115*t-.014*abs(math.sin(a)); c=Vector((math.sin(a)*rx*(1+.10*abs(math.sin(a))),.03-math.cos(a)*ry,z)); o=Vector((math.sin(a),-math.cos(a),.35)).normalized(); d=(o*.42-Z*.85+Vector((r.uniform(-.22,.22),r.uniform(-.22,.22),0))).normalized(); s_=d.cross(o).normalized(); l=(.15-.085*t)*r.uniform(.8,1.25); w=(.019-.007*t)*r.uniform(.85,1.2); b=len(V); u=r.random()*3
+    for q,ww in((0,.35),(.25,1),(.65,.95),(.90,.55),(1,.06)): m=c+d*l*q+o*(.010*math.sin(q*pi))-Z*.012*q*q; V+=[tuple(m-s_*w*ww),tuple(m+o*.003),tuple(m+s_*w*ww)]; U+=[(u,q*.4),(u+.05,q*.4),(u+.10,q*.4)]
+    for k in range(4): F+=[(b+k*3,b+k*3+1,b+k*3+4,b+k*3+3),(b+k*3+1,b+k*3+2,b+k*3+5,b+k*3+4)]
+raw('feathers__UpperChest*.7+Neck*.3__feather',V,F,U,0,40); shell('featherbase__UpperChest*.7+Neck*.3__feather',Vector((0,.034,1.44)),Vector((0,.024,1.585)),torso,48,8,lambda t,a:0,rad=lambda t,a:.095+(.10+.05*abs(math.sin(a)))*(1-t),rim=0,thick=.004,nz=.004)
+band('strapsb__skin__leather',strapline(-.75,.95,1.50,1.12,.024),.044,.006)
+L=[]
+for k,a in enumerate((.55,.95,-1.15,-1.5)): d=Vector((math.sin(a),-math.cos(a),0)); c=Vector((0,.012,1.015)); L.append((c,d))
+for k,(c,d) in enumerate(L): u_=d.cross(Z); V=[tuple(c+d*(.176+.040*x_+.0*k)+u_*(.034*y_)+Z*(.040*z_-(.0))) for x_ in(0,1) for y_ in(-1,1) for z_ in(-1,1)]; raw(f'pouch{k}__Hips__leather',V,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],[(v[0]+v[1],v[2]) for v in V],0,30)
+# horns for the reaver
+for nm,c1 in(('horn_l',(.215,-.035,.205)),): cone(nm+'__Head__bone',hc+Vector((.100,.0,.070)),hc+Vector((.215,-.050,.260)),.027,12,1,True,curve=(.050,.020,-.045),seg=14,power=.8)
+dome('hornband__Head__plate',S,.10,.22,m=3,add=lambda v,a:.016,rim=0)
 def exp(l,name):
     for x in bpy.context.view_layer.objects: x.select_set(x in l)
     bpy.context.view_layer.objects.active=l[0]; bpy.ops.export_scene.fbx(filepath=f'{OUT}/{name}.fbx',use_selection=True,object_types={'MESH'},axis_forward='-Z',axis_up='Y',bake_space_transform=True,apply_scale_options='FBX_SCALE_ALL',mesh_smooth_type='OFF',path_mode='STRIP')

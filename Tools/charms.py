@@ -44,4 +44,21 @@ for i in range(6):
     (ax,ay),(bx,by)=P[i],P[(i+1)%6]; ex,ey=bx-ax,by-ay; l=np.hypot(ex,ey); d=np.maximum(d,((u-ax)*(-ey)+(v-ay)*ex)/l*1)
 band=.5+.5*np.sin((u*1.4+v)*6); draw('mirror',[(d,.05,(.50,.60,.68),1,0),(d+.07,.02,(.70,.84,.95),1,.25),(np.maximum(d+.07,abs(u*.8+v*.6-.05)-.07),.02,(.92,.97,1),1,.55)])
 draw('moss',[(abs(L(u,(v+.06)+.03*np.sin(9*np.arctan2(v+.06,u)))-.46)-.085-.02*np.sin(26*np.arctan2(v+.06,u)+20*L(u,v+.06)),.09,(.18,.34,.09),0,0)]+[(circ(.46*np.cos(a),-.06+.46*np.sin(a),.09+.03*((i*7)%3)),.08,(.26,.46,.12),0,0) for i,a in enumerate(np.arange(9)*.698)],cord=False)
+
+# ---- eleven more
+drop=np.minimum(circ(0,-.20,.34),L(u*(1+np.clip(v+.2,0,1)*3.2),(v-.10)*.72)-.34)
+draw('reedred',[(np.maximum(abs(V_)-.10,abs(U_)-.74),.10,(.40,.10,.08),0,0)]+[(np.maximum(abs(V_)-.11,abs(U_-k)-.022),.03,(.20,.05,.04),0,0) for k in(-.45,.05,.55)]+[(np.minimum(circ(.30,-.42,.15),L((u-.30)*(1+np.clip(v+.42,0,1)*5),(v+.26)*.8)-.15),.12,(.70,.03,.04),0,.35)],cord=False)
+bend=u+.30*(v+.1)**2; draw('fang',[(np.maximum(abs(bend-.05)-.20*np.clip((v+.78)/.95,0,1)**.7,np.maximum(v-.30,-.78-v)),.16,bone,0,0),(box(.02,.36,.24,.11,.05),.08,silver,1,0),(circ(.02,.36,.07),.05,(.6,.05,.06),0,.3)])
+bl=np.minimum(np.maximum(L(u,(v+.04)*.86)-.42,-(v+.34)),box(0,-.34,.50,.055,.03)); draw('hush',[(bl,.20,(.34,.40,.44),1,0),(circ(0,-.50,.09),.08,iron,1,0),(np.maximum(abs(v+.05+.10*u)-.11,L(u,v)-.56),.05,(.30,.26,.22),0,0),(seg(.36,-.06,.60,-.34,.05),.05,(.30,.26,.22),0,0)])
+an=np.minimum(np.minimum(box(.02,.12,.50,.15,.03),np.maximum(L((u+.50)*.7,(v-.12)*1.6)-.26,u+.35)),np.minimum(np.maximum(abs(u)-.18-.5*np.clip(-.18-v,0,.3)**1.2,abs(v+.18)-.22),box(0,-.46,.42,.11,.03))); draw('anvil',[(an,.12,iron,1,0),(box(.10,.245,.32,.02,.01),.02,silver,1,0)],cord=False)
+P=[(-.44,.30),(-.02,.58),(.44,.30),(.30,-.40),(-.12,-.62),(-.42,-.30)]; d=-9*np.ones_like(u)
+for i in range(6):
+    (ax,ay),(bx,by)=P[i],P[(i+1)%6]; ex,ey=bx-ax,by-ay; l=np.hypot(ex,ey); d=np.maximum(d,((u-ax)*(-ey)+(v-ay)*ex)/l)
+crk=np.minimum(np.minimum(seg(-.30,.30,.02,.06,.022),seg(.02,.06,.24,.22,.018)),np.minimum(seg(.02,.06,-.08,-.38,.024),seg(-.04,-.14,.24,-.26,.016))); draw('kiln',[(d,.12,(.36,.17,.10),0,0),(np.maximum(crk,d+.03),.02,(1,.45,.08),0,.95)])
+hx=np.maximum(np.maximum(abs(u),abs(u*.5+v*.866)),abs(u*.5-v*.866)); draw('rimeglass',[(hx-.52,.09,(.42,.62,.74),.4,.15),(hx-.40,.04,(.62,.84,.96),.3,.35)]+[(np.minimum(seg(0,0,.34*np.cos(a),.34*np.sin(a),.018),np.minimum(seg(.20*np.cos(a),.20*np.sin(a),.28*np.cos(a+.45),.28*np.sin(a+.45),.013),seg(.20*np.cos(a),.20*np.sin(a),.28*np.cos(a-.45),.28*np.sin(a-.45),.013))),.015,(.92,.98,1),0,.6) for a in np.arange(6)*np.pi/3])
+draw('wire',[(abs(L(u,(v+.05)*(2.0))-.40+.0*i)-.05,.05,(.72,.36,.16),1,0) for i in range(1)]+[(abs(L(u,(v+.05-dy)*2.6)-.42)-.042,.045,(.78,.40,.18),1,0) for dy in(-.34,-.17,0,.17,.34)]+[(seg(.40,.32,.62,.60,.035),.035,(.80,.42,.18),1,0),(np.minimum(seg(.62,.60,.70,.42,.014),seg(.70,.42,.80,.52,.014)),.014,(.7,.85,1),0,.95)],cord=False)
+draw('grip',[(np.minimum.reduce([box(-.30+.20*i,.02-.03*abs(i-1.3),.085,.30,.08) for i in range(4)]),.09,(.46,.40,.34),1,0),(box(0,-.34,.40,.16,.07),.10,(.40,.34,.28),1,0),(seg(.36,-.30,.56,.02,.09),.09,(.46,.40,.34),1,0)]+[(circ(-.30+.20*i,.12-.03*abs(i-1.3),.035),.03,gold,1,0) for i in range(4)],cord=False)
+tw=np.sin(v*11); draw('cord',[(np.maximum(abs(u-.13*tw)-.085,abs(v)-.72),.085,(.52,.10,.16),0,0),(np.maximum(np.maximum(abs(u+.13*tw)-.085,abs(v)-.72),-.02-np.cos(v*11)),.085,(.16,.14,.17),0,0),(box(0,.60,.24,.06,.02),.05,gold,1,0),(box(0,-.60,.24,.06,.02),.05,gold,1,0)],cord=False)
+hrt=np.minimum(np.minimum(L(u+.22,v-.14),L(u-.22,v-.14))-.28,np.maximum(abs(u)*.74+abs(v+.02)*.68-.33,v-.10)) ; ck=np.minimum(seg(.05,.32,-.08,.08,.014),np.minimum(seg(-.08,.08,.10,-.10,.014),seg(.10,-.10,-.02,-.36,.012))); draw('glass',[(hrt,.22,(.86,.46,.52),.2,.30),(np.maximum(ck,hrt+.02),.012,(1,.95,.95),0,.8)])
+cr=L((u)*(1+.10*n1),(v+.08)*1.35)-.46; draw('crumb',[(cr,.24,(.56,.36,.16),0,0),(np.maximum(cr+.16,-(v+.06)),.05,(.80,.62,.36),0,0)]+[(circ(a,b,c),.05,(.62,.42,.20),0,0) for a,b,c in((-.56,-.52,.07),(.52,-.56,.055),(.22,-.66,.04))],cord=False)
 print('charms drawn')

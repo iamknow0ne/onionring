@@ -13,6 +13,8 @@ A third-person, souls-style roguelite on a snowbound island. Unity 6000.5.1f1, H
 | ![In the saddle](docs/horse.jpg) | ![The satchel](docs/satchel.jpg) |
 | ![Under the mountain](docs/cliffs.jpg) | ![The skill tree](docs/skills.jpg) |
 
+![Seven ways to dress for it](docs/sets.jpg)
+
 ## Play the Unity version
 Open the project in Unity, open `Assets/Gloam/Gloam.unity`, press Play. The island is built when the game starts (about two seconds). To make standalone copies, run `Gloam.Ed.Build.Go("mac")`, `("win")` or `("linux")` from the editor; they land in `Builds/`. With the editor closed, `Tools/batch.sh mac,win,linux` does the same from the command line.
 
@@ -42,16 +44,19 @@ Everything can be remapped in Settings. If you ever get wedged between rocks, pa
 - **Lightning** jumps between anything wet, and strikes on its own in a thunderstorm.
 - Walls, trees, barrels, carts and the ground itself break.
 - **Blades cut where they land.** A swing is traced step by step to the first surface its edge meets. Trees take a notch there, at that angle; the notches deepen until the trunk goes over and leaves a ringed stump. Posts and palisades part along the line of the blow, stone keeps a scratch, and limbs come off across the plane of the blade.
+- **Killing at arm's length.** Come up behind someone who hasn't seen you, parry a blow, or break a stance, and light attack starts an act for two: the hand, the blade and the body it goes into are posed together, so the edge meets the neck and the point comes out of the back. There are eighteen, chosen by what you hold, what you face and whether it will die of it. Great foes and beasts have their own. The camera swings round to show it (Settings, Finisher camera).
+- **Bleeding.** Curved blades, claws, the scythe and paired blades fill a wound that opens all at once.
 - Bog, needle floor, birch and spruce stands, reed beds and ash each have their own ground, plants and haze. Crows gather at the castle, the barrow, the village and the standing stones.
 
-Twelve weapons, each with its own swings, art, hit-stop, camera kick, rumble and trigger resistance. Vows, resins, throwables, a trader, rifts, falling stars, stealth and travel between lit Wicklights.
+Twenty weapons, each with its own swings, art, hit-stop, camera kick, rumble and trigger resistance: swords, greatswords, axes, hammers, a curved blade, paired blades, claws, an estoc, a pike, a halberd, a scythe, a bow, a hatchet that comes back and a staff. Vows, resins, throwables, a trader, rifts, falling stars, stealth and travel between lit Wicklights.
 
 ## Your horse, gear and builds
 - **Horse.** It comes when called, gallops on its own wind, jumps, tramples what it runs down, and grazes when you step off. Swing either side from the saddle, or loose arrows and spells ahead. Hurt it badly enough and it throws you.
-- **Equipment.** Two weapons, four pieces of armour and three charms. Armour shows on the body. It turns harm, adds poise and has weight: under a third of your limit dodges are quicker, over it you can't run. Finer pieces carry extra effects.
+- **Equipment.** Two weapons, four pieces of armour and three charms. Armour shows on the body. It turns harm, adds poise and has weight: under a third of your limit dodges are quicker, over it you can't run. Finer pieces carry extra effects. Eleven sets of four each give a bonus at two pieces and another at four. Cloth can be dyed.
 - **Character.** Two points a level across Vigour, Endurance, Might, Finesse and Lore. Each weapon answers to some of them, graded S to D.
-- **Skill tree.** Five branches of six skills (blade, bulwark, shade, star, steed), learned with echoes. Every second level gives one and every great foe gives three. What you learn stays between runs.
-- **Builds.** Keep three sets of gear and change between them in one press.
+- **Skill tree.** Six branches of six skills (blade, bulwark, shade, star, steed, knife), learned with echoes. Every second level gives one and every great foe gives three. What you learn stays between runs.
+- **Seven ways to start.** Warden, Reaver, Arcanist, Hound (bleeding), Gatewarden (stances), Crow (backs) and Penitent (no armour, no mercy). Any of them can become any other.
+- **Builds.** Twenty-four charms, twelve weapon qualities and the sets are made to be put together. Keep three sets of gear and change between them in one press.
 - **Tempering.** Break spare gear into shards, and spend them on weapons at a Wicklight.
 
 ## Settings

@@ -1,7 +1,7 @@
 using UnityEngine; using UnityEngine.Rendering; using UnityEngine.Rendering.HighDefinition;
 namespace Gloam {
 public class Sky : MonoBehaviour {
-  public static Sky I; public static float EV=10; public GlobalIllumination ssgi; public Light sun,moon; HDAdditionalLightData hs,hm; VolumeProfile pr; Fog fog; VolumetricClouds vc; Exposure ex; ColorAdjustments ca; Vignette vg; Bloom bl; MotionBlur mb; ChromaticAberration cab; WhiteBalance wb; PhysicallyBasedSky pbs; LensDistortion ld; IndirectLightingController ilc; Material fall; Transform fallT;
+  public static Sky I; public static float EV=10; public GlobalIllumination ssgi; public Light Sun{ get{ return sun; } } public Light sun,moon; HDAdditionalLightData hs,hm; VolumeProfile pr; Fog fog; VolumetricClouds vc; Exposure ex; ColorAdjustments ca; Vignette vg; Bloom bl; MotionBlur mb; ChromaticAberration cab; WhiteBalance wb; PhysicallyBasedSky pbs; LensDistortion ld; IndirectLightingController ilc; Material fall; Transform fallT;
   public float hour=9.5f; // 0..24
   public float snow=.0f,rain,ash,cover=.55f,fogK=1,wind=.6f; public float tSnow,tRain,tAsh,tCover=.55f,tFog=1,tWind=.6f; public float groundSnow=1,wet; public Vector3 windDir=new Vector3(.85f,0,.5f); public float hurt,low,shake,flash; public static float DayLight=1; public Color sunC,ambC;
   T Add<T>() where T:VolumeComponent { var c=pr.Add<T>(false); return c; }

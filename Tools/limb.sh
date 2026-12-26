@@ -2,7 +2,7 @@
 cd "$(dirname "$0")/.."; python3 - "$@" <<'P'
 import sys,time,os; sys.path.insert(0,'Tools'); import u
 O=sys.argv[1]; C=u.cs; L=[]
-C('AudioListener.volume=0; Gloam.Game.fast=1; Gloam.Inp.bot=true; Gloam.Inp.botDown.Clear(); Gloam.Inp.botHeld.Clear(); Gloam.Inp.botMove=Vector2.zero; var g=Gloam.Game.I; g.meta=new Gloam.Meta(); g.Begin(); Gloam.Dbg.clock=true; Gloam.Dbg.god=true; Gloam.Cfg.C.auto=false; Gloam.Cfg.C.resMin=Gloam.Cfg.C.resMax=1f; g.Apply(); foreach(var c in UnityEngine.Object.FindObjectsByType<Canvas>()) c.enabled=false; return 1;'); time.sleep(1)
+C('AudioListener.volume=0; Gloam.Game.fast=1; Gloam.Inp.bot=true; Gloam.Inp.botDown.Clear(); Gloam.Inp.botHeld.Clear(); Gloam.Inp.botMove=Vector2.zero; var g=Gloam.Game.I; g.meta=new Gloam.Meta(); g.Begin(); Gloam.Dbg.clock=true; Gloam.Dbg.god=true; Gloam.Dbg.cd=true; Gloam.Cfg.C.auto=false; Gloam.Cfg.C.resMin=Gloam.Cfg.C.resMax=1f; g.Apply(); foreach(var c in UnityEngine.Object.FindObjectsByType<Canvas>()) c.enabled=false; return 1;'); time.sleep(1)
 C('Gloam.Sky.I.hour=Gloam.Game.I.hour=%sf; Gloam.Game.I.Warp(new Vector3(20f,0,-428f)); return 1;'%os.environ.get('H','11')); time.sleep(2.5)
 def shot(): f='%s_%d'%(O,len(L)); os.system('python3 Tools/u.py shot %s "" 0 >/dev/null'%f); L.append(f)
 for q in sys.argv[2:]:
