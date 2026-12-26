@@ -22,11 +22,12 @@ Shader "Gloam/Fx" {
    float f=n*1.22+d*.52-.50-hh*.62+.34*smoothstep(.30,0,hh); float body=smoothstep(.05,.72,f); float hot=smoothstep(.42,.95,f);
    k.rgb=lerp(float3(.62,.055,.008),float3(1.0,.26,.040),smoothstep(.1,.8,f))+float3(1.1,.62,.20)*hot*hot; k.a=body*body*(.30+.75*d)*smoothstep(-.02,.02,u.y)*smoothstep(1,.55,hh);
    float2 c0=float2(a*1.15+w.x*3,P.y*1.15-t*2.6); float2 ci=floor(c0); float hs=h2(ci); float2 jt=float2(h2(ci+4.7),h2(ci+8.3))-.5; float em=step(.86,hs)*smoothstep(.09,.0,length((frac(c0)-.5-jt*.7)*float2(1,.5)))*smoothstep(.42,.05,hh); k.rgb=lerp(k.rgb,float3(4.5,1.35,.22),em); k.a=max(k.a,em*.95); }
-  else if(m==5){ float e=u.y; float x=saturate(u.x); float st=n2(float2(e*34,x*1.6))*.6+n2(float2(e*90+7,x*2.4))*.4; st=smoothstep(.38,.92,st); float tail=x*x*x; float lip=pow(e,14)*smoothstep(1,.985,e); k.a=tail*(lip*1.25+pow(e,2.6)*(.10+1.15*st*x))*smoothstep(1,.90,e+.10*(1-x)); }
+  else if(m==5){ float e=u.y; float x=saturate(u.x); // steel in motion: a hair-thin lit edge at the front, a faint veil behind it that thins toward the hilt, fine streaks along the arc
+   float st=n2(float2(e*46,x*1.1))*.55+n2(float2(e*130+7,x*1.7))*.45; st=smoothstep(.40,.95,st); float front=pow(x,5); float veil=pow(e,2.2)*x*x*(.10+.55*st)*smoothstep(1,.93,e+.06*(1-x)); float lip=smoothstep(.93,.985,e)*smoothstep(1,.99,e)*pow(x,3.5); k.a=veil*.85+lip*.60+front*pow(e,3)*.40*smoothstep(1,.97,e); }
   else if(m==6){ float n=f2(u*5+i.uv.z*13); float d=length(u*2-1); float q=1-d+ (n-.5)*1.1; k.a=smoothstep(.25,.38,q); k.rgb=lerp(float3(.105,.004,.003),float3(.06,.002,.002),smoothstep(.35,.9,q)); }
   else if(m==7){ float d=abs(u.y*2-1); k.a=saturate(pow(saturate(1-d),1.4)*1.3); k.rgb=lerp(float3(.45,.6,1),1,pow(saturate(1-d),3)); }
   float3 c=k.rgb*i.c.rgb; c+=_Core*pow(k.a,4)*max(i.c.r,max(i.c.g,i.c.b));
-  float3 L=c*(_GAmbC.rgb+_GSunC.rgb*.32*(m==6?1+3*pow(saturate(n2(u*11)),6):1)); c=lerp(c*_Int,L,_Lit); if(m==5) c=i.c.rgb*(_GAmbC.rgb*.8+_GSunC.rgb*.3+1.1); float a=k.a*i.c.a; if(m==5) a*=.62;
+  float3 L=c*(_GAmbC.rgb+_GSunC.rgb*.32*(m==6?1+3*pow(saturate(n2(u*11)),6):1)); c=lerp(c*_Int,L,_Lit); if(m==5) c=i.c.rgb*(_GAmbC.rgb*.8+_GSunC.rgb*.3+1.1); float a=k.a*i.c.a; if(m==5) a*=.80;
   if(_Soft>0){ float sd=LinearEyeDepth(LoadCameraDepth(i.p.xy),_ZBufferParams); float d=LinearEyeDepth(i.p.z,_ZBufferParams); a*=saturate((sd-d)/_Soft)*saturate((d-.2)/_Near); }
   return float4(c*GetCurrentExposureMultiplier(),a); }
  // snowfall / ash / rain: one static mesh wrapped round the camera

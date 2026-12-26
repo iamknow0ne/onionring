@@ -16,4 +16,7 @@ def wings():
         t=U(0,.35); q=U(.085,.115); a=1.
         for k in range(16): L.append((bp(nz(.075),180,1500)*env(.075,.02,48)*a*U(.5,1),t)); t+=q; a*=.88
     return mix(2.6,*L)
+def chop(): # an edge biting green timber: the crack, the dull trunk behind it, chips landing
+    return rev(mix(.9,(hp(nz(.03),1800)*env(.03,.0004,190)*1.5,0),(bp(nz(.09),500,2600)*env(.09,.0006,60)*1.6,.001),(sum(np.sin(2*np.pi*f*T(.3)+U(0,6))*env(.3,.001,k)*g for f,k,g in((U(150,175),20,1.5),(U(310,350),30,.8),(U(520,610),42,.5),(U(930,1080),70,.3))),.001),(bp(nz(.22),1400,6500)*env(.22,.02,16)*.16*(r.random(int(.22*SR))>.93),.10)),.5,.10,4200)
+[sv('chop~%d'%i,chop()) for i in range(4)]
 sv('wings',wings()); print('crow sounds made')

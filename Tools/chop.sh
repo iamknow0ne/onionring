@@ -1,0 +1,15 @@
+# chop.sh <out> <tree> <weapon> <light|heavy> [blows]: stand at a tree of that kind and cut it down, a close picture after each blow
+cd "$(dirname "$0")/.."; python3 - "$@" <<'P'
+import sys,time,os; sys.path.insert(0,'Tools'); import u
+O,T,W,K=sys.argv[1:5]; n=int(sys.argv[5]) if len(sys.argv)>5 else 5; C=u.cs
+C('AudioListener.volume=0; Gloam.Game.fast=1; Gloam.Inp.bot=true; Gloam.Inp.botDown.Clear(); Gloam.Inp.botHeld.Clear(); Gloam.Inp.botMove=Vector2.zero; var g=Gloam.Game.I; g.meta=new Gloam.Meta(); g.Begin(); Gloam.Dbg.clock=true; Gloam.Dbg.god=true; Gloam.Cfg.C.auto=false; Gloam.Cfg.C.resMin=Gloam.Cfg.C.resMax=1f; g.Apply(); foreach(var c in UnityEngine.Object.FindObjectsByType<Canvas>()) c.enabled=false; return 1;'); time.sleep(1)
+print(C('''Transform best=null; float bd=1e9f; foreach(Transform t in Gloam.World.I.props){ if(t.name!="%s"||t.localScale.x<.8f||!t.GetComponent<Collider>()) continue; var p=t.position; if(p.y<8||p.y>50) continue; if(Gloam.World.I.Nrm(p.x,p.z).y<.985f) continue; float q=(p-new Vector3(0,0,-300)).sqrMagnitude; foreach(Transform o in Gloam.World.I.props) if(o!=t&&(o.position-p).sqrMagnitude<9) q+=20000; if(q<bd){ bd=q; best=t; } } Gloam.Sky.I.hour=Gloam.Game.I.hour=11f; Gloam.Warm_.tree=best; Gloam.Warm_.p0=best.position; var pl=Gloam.Player.I; Gloam.Game.I.Warp(best.position+new Vector3(0,0,-1.15f)); pl.wp[pl.wi]=new Gloam.Wpn("%s",2,""); pl.Dress(); return best.name+best.position+" s"+best.localScale.x;'''%(T,W))); time.sleep(2.5)
+C('foreach(var a in Gloam.Actor.all.ToArray()) if(a.team!=0){ Gloam.Actor.all.Remove(a); GameObject.Destroy(a.gameObject); } return 1;'); L=[]
+def shot(k): C('Gloam.Game.I.Warp(Gloam.Warm_.p0+new Vector3(3.2f,0,-3.2f)); var t=Gloam.Warm_.tree; Gloam.Warm_.Look(%s); return 1;'%k); time.sleep(.5); f='%s%d'%(O,len(L)); os.system('python3 Tools/u.py shot %s "" 0 >/dev/null'%f); L.append(f); C('Gloam.Warm_.Look(0); return 1;')
+for i in range(n):
+    print(C('var t=Gloam.Warm_.tree; var p=Gloam.Player.I; if(!t) return "gone"; var d=new Vector3(.02f,0,1); Gloam.Game.I.Warp(Gloam.Warm_.p0-d.normalized*%sf); p.yaw=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg; Gloam.Cam.I.Snap(p.yaw); var b=t.GetComponent<Gloam.Break>(); var k=t.GetComponent<Gloam.Trunk>(); return "hp "+b.hp+" notches "+(k?k.cuts.Count+" deep "+(k.cuts.Count>0?k.cuts[0].depth.ToString("0.00"):"")+" radius "+k.radius.ToString("0.00"):"none");'%os.environ.get('D','1.25'))); time.sleep(.35)
+    C('Gloam.Inp.botDown.Add("%s"); return 1;'%K); time.sleep(.12); C('Gloam.Inp.botDown.Clear(); return 1;'); time.sleep(1.5); shot(1)
+time.sleep(2.5); shot(2)
+os.system('Tools/.venv/bin/python - %s %s <<Q\nimport cv2,numpy as np,sys\nI=[cv2.resize(cv2.imread("Captures/"+f+".jpg"),(960,540)) for f in sys.argv[2:]]\nif len(I)%%2: I.append(I[-1]*0)\ncv2.imwrite("Captures/"+sys.argv[1]+".jpg",np.vstack([np.hstack(I[i:i+2]) for i in range(0,len(I),2)]),[1,87])\nQ'%(O,' '.join(L)))
+P
+tail -n 3000 /tmp/gloam_editor.log | grep -E "Exception|error CS" -A 3 | head -12 | cut -c1-220

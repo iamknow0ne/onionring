@@ -38,12 +38,14 @@ def spray(name,pal,seed,droop,dens,rime,ang=(.45,.95),n=2048):
     grow((n/2,n-4),math.pi/2,n*.88,13,0)
     for p,b,t,lv in segs: cv2.line(A,(int(p[0]*8),int(p[1]*8)),(int(b[0]*8),int(b[1]*8)),1,max(2,int(round(t))),cv2.LINE_AA,3)
     A=np.clip(A,0,1); d=cv2.distanceTransform((A>.5).astype('u1'),cv2.DIST_L2,5); hh=np.clip(d/5,0,1); f=noise(n,n,120,120,seed+3,2); c=np.array(pal)[None,None]*(.55+.6*hh+.5*(f-.5))[...,None]; top=np.clip((np.roll(cv2.GaussianBlur(A,(0,0),2),3,0)*-1+cv2.GaussianBlur(A,(0,0),2))*3.2+.35,0,1)*rime; top=top*ss(.35,.7,f+.1)*.75; c=c*(1-top[...,None])+np.array([.74,.79,.85])*top[...,None]; bl=cv2.GaussianBlur(c*A[...,None],(0,0),9)/np.maximum(cv2.GaussianBlur(A,(0,0),9),.02)[...,None]; c=np.where(A[...,None]>.3,c,np.where(cv2.GaussianBlur(A,(0,0),9)[...,None]>.02,bl,np.array(pal))); save(name,c,hh,.25+0*hh,2,A)
-birch(); spray('birch_twig',(.30,.205,.175),5,1.2,.85,1.0,(.25,.6)); spray('alder_twig',(.13,.105,.09),8,.2,.8,.5,(.4,.95))
-for k,t in(('albedo',(.78,.86,.92)),('normal',None),('mask',None)): # snags: a photographed bark, greyed by weather
-    s=[x for x in(f'Assets/Gloam/Art/Tex/bark_brown_02/bark_brown_02_{k}.'+e for e in('png','jpg')) if os.path.exists(x)][0]; a=cv2.imread(s,-1); a=a[...,:3] if k!='mask' else a
-    if t: g=a.astype('f4'); m=g.mean(2,keepdims=True); a=((m*.55+g*.45)*np.array(t[::-1])[::-1]).clip(0,255).astype('u1')
-    cv2.imwrite(O+'alder_bark_'+k+'.png',a,[16,1])
-D='Tools/dl/models/fir_tree_01/textures/'
-for t in 'ab':
-    a=cv2.imread(D+f'fir_tree_01_trunk_{t}_diff_2k.png')[...,:3]; b=cv2.imread(D+f'fir_tree_01_trunk_{t}_nor_gl_2k.png')[...,:3]; g=cv2.imread(D+f'fir_tree_01_trunk_{t}_rough_2k.png',0); f=O+f'fir_tree_01_trunk_{t}'; h=cv2.GaussianBlur(cv2.cvtColor(a,cv2.COLOR_BGR2GRAY),(0,0),2); lo=cv2.GaussianBlur(h.astype('f4'),(0,0),24); cv2.imwrite(f+'_albedo.png',a,[16,1]); cv2.imwrite(f+'_normal.png',b,[16,1]); cv2.imwrite(f+'_mask.png',np.dstack([h,np.clip(1+(h-lo)/70,.45,1)*255,h*0,255-g]).astype('u1'),[16,1])
-I=[cv2.resize(cv2.imread(O+n+'_albedo.png',-1)[...,:3],(700,900)) for n in('birch_bark','alder_bark','birch_twig','alder_twig')]; J=[cv2.resize(cv2.imread(O+n+'_albedo.png',-1)[...,3],(700,900)) for n in('birch_twig','alder_twig')]; cv2.imwrite('Captures/ttx.jpg',np.hstack(I[:2]+[np.dstack([j]*3) for j in J]+I[2:3]))
+def main():
+    birch(); spray('birch_twig',(.30,.205,.175),5,1.2,.85,1.0,(.25,.6)); spray('alder_twig',(.13,.105,.09),8,.2,.8,.5,(.4,.95))
+    for k,t in(('albedo',(.78,.86,.92)),('normal',None),('mask',None)): # snags: a photographed bark, greyed by weather
+        s=[x for x in(f'Assets/Gloam/Art/Tex/bark_brown_02/bark_brown_02_{k}.'+e for e in('png','jpg')) if os.path.exists(x)][0]; a=cv2.imread(s,-1); a=a[...,:3] if k!='mask' else a
+        if t: g=a.astype('f4'); m=g.mean(2,keepdims=True); a=((m*.55+g*.45)*np.array(t[::-1])[::-1]).clip(0,255).astype('u1')
+        cv2.imwrite(O+'alder_bark_'+k+'.png',a,[16,1])
+    D='Tools/dl/models/fir_tree_01/textures/'
+    for t in 'ab':
+        a=cv2.imread(D+f'fir_tree_01_trunk_{t}_diff_2k.png')[...,:3]; b=cv2.imread(D+f'fir_tree_01_trunk_{t}_nor_gl_2k.png')[...,:3]; g=cv2.imread(D+f'fir_tree_01_trunk_{t}_rough_2k.png',0); f=O+f'fir_tree_01_trunk_{t}'; h=cv2.GaussianBlur(cv2.cvtColor(a,cv2.COLOR_BGR2GRAY),(0,0),2); lo=cv2.GaussianBlur(h.astype('f4'),(0,0),24); cv2.imwrite(f+'_albedo.png',a,[16,1]); cv2.imwrite(f+'_normal.png',b,[16,1]); cv2.imwrite(f+'_mask.png',np.dstack([h,np.clip(1+(h-lo)/70,.45,1)*255,h*0,255-g]).astype('u1'),[16,1])
+    I=[cv2.resize(cv2.imread(O+n+'_albedo.png',-1)[...,:3],(700,900)) for n in('birch_bark','alder_bark','birch_twig','alder_twig')]; J=[cv2.resize(cv2.imread(O+n+'_albedo.png',-1)[...,3],(700,900)) for n in('birch_twig','alder_twig')]; cv2.imwrite('Captures/ttx.jpg',np.hstack(I[:2]+[np.dstack([j]*3) for j in J]+I[2:3]))
+if __name__=='__main__': main()

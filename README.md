@@ -41,6 +41,8 @@ Everything can be remapped in Settings. If you ever get wedged between rocks, pa
 - **Water** puts fires out, and makes the next frost or lightning worse. Rain counts.
 - **Lightning** jumps between anything wet, and strikes on its own in a thunderstorm.
 - Walls, trees, barrels, carts and the ground itself break.
+- **Blades cut where they land.** A swing is traced step by step to the first surface its edge meets. Trees take a notch there, at that angle; the notches deepen until the trunk goes over and leaves a ringed stump. Posts and palisades part along the line of the blow, stone keeps a scratch, and limbs come off across the plane of the blade.
+- Bog, needle floor, birch and spruce stands, reed beds and ash each have their own ground, plants and haze. Crows gather at the castle, the barrow, the village and the standing stones.
 
 Twelve weapons, each with its own swings, art, hit-stop, camera kick, rumble and trigger resistance. Vows, resins, throwables, a trader, rifts, falling stars, stealth and travel between lit Wicklights.
 
@@ -89,7 +91,7 @@ bash Tools/flora.sh                     # spruces, birches, alders, reeds, heath
 Tools/.venv/bin/python Tools/sfx.py && Tools/.venv/bin/python Tools/sfx2.py
 python3 Tools/mksg.py                   # shader graphs
 ```
-Horse: `horse2.py` in Blender, `horsetex.py`, then `Gloam.Ed.Steed.Make()`. Charms: `Tools/.venv/bin/python Tools/charms.py`. Pictures of the armour: `Gloam.Ed.Icons.Gear()`. Hooves and the horse's voice: `Tools/sfx3.py`. Crows: `Tools/sfx4.py`.
+Horse: `horse2.py` in Blender, `horsetex.py`, then `Gloam.Ed.Steed.Make()`. Charms: `Tools/.venv/bin/python Tools/charms.py`. Pictures of the armour: `Gloam.Ed.Icons.Gear()`. Hooves and the horse's voice: `Tools/sfx3.py`. Crows and axe blows: `Tools/sfx4.py`. The inside of what a blade opens (wood rings, flesh, bone): `Tools/.venv/bin/python Tools/cuttex.py`, then `Kit.Cuts()`.
 
 Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.py`, then `Dresser.All` and `Clips.Build`.
 
