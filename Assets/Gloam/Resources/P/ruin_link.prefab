@@ -340,7 +340,7 @@ LODGroup:
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.25
+  - screenRelativeHeight: 0.1
     fadeTransitionWidth: 0.18
     renderers:
     - renderer: {fileID: 7122389439129007962}

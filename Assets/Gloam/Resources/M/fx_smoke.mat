@@ -36,7 +36,7 @@ Material:
     - _Lit: 1
     - _LumA: 0
     - _Mode: 0
-    - _Near: 0.5
+    - _Near: 1.8
     - _Soft: 0.9
     - _Src: 5
     - _ZT: 4

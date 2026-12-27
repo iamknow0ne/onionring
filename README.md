@@ -45,6 +45,7 @@ Everything can be remapped in Settings. If you ever get wedged between rocks, pa
 - Walls, trees, barrels, carts and the ground itself break.
 - **Blades cut where they land.** A swing is traced step by step to the first surface its edge meets. Trees take a notch there, at that angle; the notches deepen until the trunk goes over and leaves a ringed stump. Posts and palisades part along the line of the blow, stone keeps a scratch, and limbs come off across the plane of the blade.
 - **Killing at arm's length.** Come up behind someone who hasn't seen you, parry a blow, or break a stance, and light attack starts an act for two: the hand, the blade and the body it goes into are posed together, so the edge meets the neck and the point comes out of the back. There are eighteen, chosen by what you hold, what you face and whether it will die of it. Great foes and beasts have their own. The camera swings round to show it (Settings, Finisher camera).
+- **Foes that read the fight.** Trained ones step out of a swing meant for them, drift round behind you while a friend holds your eye, and rush you when you drink. Besides pilgrims, husks, knights, warders, archers, choristers and brutes there are pikemen who keep you at a spear's length, knives who come from the side, and hounds in packs of two to four.
 - **Bleeding.** Curved blades, claws, the scythe and paired blades fill a wound that opens all at once.
 - Bog, needle floor, birch and spruce stands, reed beds and ash each have their own ground, plants and haze. Crows gather at the castle, the barrow, the village and the standing stones.
 
@@ -59,8 +60,17 @@ Twenty weapons, each with its own swings, art, hit-stop, camera kick, rumble and
 - **Builds.** Twenty-four charms, twelve weapon qualities and the sets are made to be put together. Keep three sets of gear and change between them in one press.
 - **Tempering.** Break spare gear into shards, and spend them on weapons at a Wicklight.
 
+## How the picture is made
+The look follows published talks by the people who made the games it admires, chiefly Sucker Punch (*Real-Time Samurai Cinema*, SIGGRAPH 2021) and FromSoftware (CEDEC 2022 and 2025), and Bart Wronski's writing on local tone mapping. It all lives in `GloamLens.cs`, `Sh/GloamLens.*`, `Shade.cs` and `Sky.cs`, and costs about one millisecond on an M4 Max.
+- **Local exposure.** A 64 x 36 x 32 bilateral grid, mixed 40/60 with a wide blur, splits the picture into broad light and fine detail; only the broad part is pulled toward middle grey, so a bright sky and a dark wood both keep their detail.
+- **Film.** An AgX curve with a printed look: bright colours fade to white instead of changing hue. Fire is burnt in channel by channel, so its core turns yellow.
+- **Night sight.** In the dark the eye's rods take over: colour drains toward blue, except near a flame.
+- **Painted air.** Haze takes one hue toward the sun and another away from it, and every region has a pair of its own. The sky opens toward the chained star.
+- **Sky occlusion.** One small map of the island, built in a sixth of a second at load, knows how much sky each spot can see: cliff feet, the floor of the woods, the foot of a wall.
+- **Halation, dither, a camera held by somebody, focus that follows an execution.** Characters carry their own key and rim light at night, which falls on them alone.
+
 ## Settings
-Graphics (four presets, or every part by hand, with a resolution scale that holds a target frame rate), display, sound, mouse and controller, remapping, accessibility (text size, colour blindness, high contrast, shake, flashes, captions, aim assist, game speed), difficulty (three presets or your own balance), and a Debug page for testing builds: god mode, no cooldowns, one-blow kills, stopped clock, free camera, travel anywhere, any great foe, day, hour, weather, level, class, weapon, vow, foe or scene.
+Graphics (four presets, film or plain picture, or every part by hand, with a resolution scale that holds a target frame rate), display, sound, mouse and controller, remapping, accessibility (text size, colour blindness, high contrast, shake, flashes, captions, aim assist, game speed), difficulty (three presets or your own balance), and a Debug page for testing builds: god mode, no cooldowns, one-blow kills, stopped clock, free camera, travel anywhere, any great foe, day, hour, weather, level, class, weapon, vow, foe or scene.
 
 ## What is in this repository
 Code, shaders, project settings, world data and the scripts that make the art. Large binaries are left out:

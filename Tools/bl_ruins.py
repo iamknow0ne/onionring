@@ -330,7 +330,5 @@ if __name__=='__main__':
     b.data.materials.append(mat('banner')); b.data.polygons.foreach_set('use_smooth',[True]*len(b.data.polygons)); P.colors(b,lambda v,me:np.stack([v[:,0]*0+.4,np.clip(-v[:,2]/2.7,0,1)*3,np.clip(-v[:,2]/2.7,0,1)*.35,v[:,0]*0+1],1)); P.export([b,P.deci(b,120)],'ruin_banner')
     # the chained star and one chain link
     o=blob('star',(60,60,60),7,9,.045,'star'); P.export([o,P.deci(o,20000)],'ruin_star')
-    bpy.ops.mesh.primitive_torus_add(major_radius=1.0,minor_radius=.26,major_segments=36,minor_segments=12); k=bpy.context.object
-    for v in k.data.vertices: v.co.x+=math.copysign(.75,v.co.x) if abs(v.co.x)>.02 else 0; v.co+=noise.noise_vector(v.co*2)*.03
-    k.data.materials.append(mat('iron')); k.data.polygons.foreach_set('use_smooth',[True]*len(k.data.polygons)); P.colors(k,lambda v,me:np.ones((len(v),4))); P.export([k,P.deci(k,200)],'ruin_link')
+    # the link itself: Tools/bl_link.py
     print('@@ DONE')

@@ -39,3 +39,7 @@ __pycache__/
 /Assets/Gloam/Resources/C/*.prefab
 /Assets/Gloam/Art/Gear/*.asset
 /Assets/Gloam/Resources/G/*.prefab
+
+# written by a Unity test package, about this machine
+/Assets/Resources/
+/Assets/Resources.meta
