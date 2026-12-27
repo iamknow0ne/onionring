@@ -21,7 +21,7 @@ float4 F(V i):SV_Target{ UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); uint2 px=i
  float2 g=_Grid.SampleLevel(s_linear_clamp_sampler,float3(i.u,((l+9)/16*31+.5)/32),0); float wide=Cub(i.u).x*16-9; float bi=g.y>1e-5?g.x/g.y*16-9:wide; float base=lerp(wide,bi,_LN.w); float det=l-base; float o=base-_LE.w; o*=o>0?_LE.x:_LE.y; float t=o+_LE.w+det*_LE.z; c*=exp2(t-l);
  // the eye at night: rods see blue-green, have no colour, and take over where the surroundings are dark
  float n=_LN.x; [branch] if(n>.001){ float3 X=mul(float3x3(.4124,.3576,.1805,.2126,.7152,.0722,.0193,.1192,.9505),max(c,0)); float sc=max(0,X.y*(1.33*(1+(X.y+X.z)/max(X.x,1e-5))-1.68)); float k=n*(1-smoothstep(_LN.y-3,_LN.y+1.5,lerp(l,wide,.35))); c=lerp(c,sc*float3(.60,.74,1.0)*.62,k); }
- c+=_Glow.SampleLevel(s_linear_clamp_sampler,i.u,0).rgb*float3(1,.33,.085)*_LN.z; return float4(max(c,0),1); }
+ c+=_Glow.SampleLevel(s_linear_clamp_sampler,i.u,0).rgb*float3(1,.40,.11)*_LN.z; return float4(max(c,0),1); }
 ENDHLSL
 SubShader{ Pass{ ZWrite Off ZTest Always Blend Off Cull Off HLSLPROGRAM
 #pragma vertex Vert

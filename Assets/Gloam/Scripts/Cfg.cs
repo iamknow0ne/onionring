@@ -3,7 +3,7 @@ namespace Gloam {
 // everything the player can choose, kept apart from progress so a wiped run never touches it
 [System.Serializable] public class Cfg { public int v=1; public bool tutDone,introSeen;
   // graphics
-  public int preset=2; public bool auto=true; public int target=60; public float resMax=.85f,resMin=.5f; public int upscale=0,shadow=2,gi=1,clouds=2,fog=2,refl=1,ao=2,grass=2,view=2,tex=2,parts=2; public bool contact=true; public float blur=.22f,bloom=1,grain=.4f,vign=1,aberr=.5f,dof=.5f,sharp_=.4f;
+  public int preset=2; public bool auto=true; public int target=60; public float resMax=.85f,resMin=.5f; public int upscale=0,shadow=2,gi=1,clouds=2,fog=2,refl=1,ao=2,grass=2,view=2,tex=2,parts=2; public bool contact=true; public float blur=.22f,bloom=1,grain=.4f,vign=1,aberr=.5f,dof=.5f,sharp_=.4f; public int film=1;
   // display
   public int w,h,win=0,vsync=0,cap=120; public float bright=0,contrast=0,fov=52; public bool fps;
   // sound
@@ -20,7 +20,7 @@ namespace Gloam {
 #if UNITY_EDITOR
     test=File.Exists("Temp/gloam_test");
 #endif
-    c=null; try{ var f=Save("settings"); if(File.Exists(f)) c=JsonUtility.FromJson<Cfg>(File.ReadAllText(f)); }catch(System.Exception e){ Debug.LogWarning("settings unreadable: "+e.Message); } if(c==null){ c=new Cfg(); c.Preset(Guess()); int sh=Display.main.systemHeight; if(sh>1500) c.resMax=Mathf.Clamp(Mathf.Round(1440f/sh*20)/20,.5f,c.resMax); } }
+    c=null; try{ var f=Save("settings"); if(File.Exists(f)) c=JsonUtility.FromJson<Cfg>(File.ReadAllText(f)); }catch(System.Exception e){ Debug.LogWarning("settings unreadable: "+e.Message); } if(c==null){ c=new Cfg(); c.Preset(Guess()); } }
   public static void Write(){ try{ File.WriteAllText(Save("settings"),JsonUtility.ToJson(c,true)); }catch(System.Exception e){ Debug.LogWarning("settings not saved: "+e.Message); } }
   static int Guess(){ int m=SystemInfo.graphicsMemorySize; return m>9000?2:m>5000?1:0; }
   public static readonly string[] PN={"Low","Medium","High","Ultra","Custom"};
@@ -29,6 +29,8 @@ namespace Gloam {
   public void Diff(int d){ diff=d; if(d>2) return; dealt=new[]{1.45f,1,.92f}[d]; taken=new[]{.5f,1,1.4f}[d]; stamina=new[]{.7f,1,1.05f}[d]; parry=new[]{1.7f,1,.85f}[d]; storm=new[]{.4f,1,1.4f}[d]; foes=new[]{.8f,1,1.25f}[d]; revives=new[]{3,1,0}[d]; }
   // ---- apply
   public static void Apply(){ var q=C; Game.gore=q.gore; AudioListener.volume=Inp.bot?0:1; Audio.Levels(); Inp.Read(q.binds); QualitySettings.vSyncCount=Inp.bot?0:q.vsync; Application.targetFrameRate=q.vsync>0||q.cap>=241?-1:q.cap; QualitySettings.globalTextureMipmapLimit=2-q.tex; QualitySettings.lodBias=new[]{.6f,.8f,1f,1.35f}[q.view]; Grass.Quality=new[]{.3f,.6f,1f,1.35f}[q.grass]; Grass.Far=new[]{.55f,.8f,1f,1.3f}[q.grass]; Fx.Rate=new[]{.4f,.7f,1f}[q.parts]; if(Sky.I) Sky.I.Detail(q); Game.ScaleRes(); Shader.SetGlobalFloat("_GHiCon",q.contrastMode?1:0); }
-  public static void Screen_(){ var q=C; if(Application.isEditor) return; int w=q.w>0?q.w:Display.main.systemWidth,h=q.h>0?q.h:Display.main.systemHeight; Screen.SetResolution(w,h,new[]{FullScreenMode.FullScreenWindow,FullScreenMode.ExclusiveFullScreen,FullScreenMode.Windowed}[Mathf.Clamp(q.win,0,2)]); }
+  // very dense screens: the last upscale to eight million pixels cost as much as drawing the scene did, and nobody can see it. The panel does that step itself
+  public static Vector2Int Best{ get{ int w=Display.main.systemWidth,h=Display.main.systemHeight; if(h<=1700) return new Vector2Int(w,h); float k=1662f/h; return new Vector2Int(Mathf.RoundToInt(w*k/2)*2,1662); } }
+  public static void Screen_(){ var q=C; if(Application.isEditor) return; var a=Best; int w=q.w>0?q.w:a.x,h=q.h>0?q.h:a.y; Screen.SetResolution(w,h,new[]{FullScreenMode.FullScreenWindow,FullScreenMode.ExclusiveFullScreen,FullScreenMode.Windowed}[Mathf.Clamp(q.win,0,2)]); }
 }
 }

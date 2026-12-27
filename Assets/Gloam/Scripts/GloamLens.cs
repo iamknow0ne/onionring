@@ -20,13 +20,13 @@ public sealed class GloamLens : CustomPostProcessVolumeComponent, IPostProcessCo
 }}
 namespace Gloam {
 // the film: AgX (Troy Sobotka's curve in Benjamin Wrensch's compact form) with a printed look on top. Bright colours fade to white the way they do on film, instead of turning into another colour
-public static class Film { public static float power=1.85f,sat=1.12f,slope=1f; static Texture3D t;
+public static class Film { public static float power=2.08f,sat=1.13f,slope=1f; static Texture3D t;
   static Vector3 M(float[] m,Vector3 v)=>new Vector3(m[0]*v.x+m[1]*v.y+m[2]*v.z,m[3]*v.x+m[4]*v.y+m[5]*v.z,m[6]*v.x+m[7]*v.y+m[8]*v.z);
   static readonly float[] In={.842479062f,.0784336f,.079223745f,.042328242f,.878468636f,.079166127f,.042375655f,.0784336f,.879142974f},Out={1.19687900f,-.09802088f,-.09902975f,-.05289685f,1.15190313f,-.09896118f,-.05297163f,-.09804345f,1.15107367f};
   static float C(float x){ x=Mathf.Clamp01((Mathf.Log(Mathf.Max(x,1e-10f),2)+12.47393f)/16.5f); float x2=x*x,x4=x2*x2; return 15.5f*x4*x2-40.14f*x4*x+31.96f*x4-6.868f*x2*x+.4298f*x2+.1191f*x-.00232f; }
   static float P(float x)=>Mathf.Pow(Mathf.Max(0,x*slope),power);
-  // fire stays the colour of fire: part of the first hue is put back where the curve bleached or bent it
-  public static float keep=.42f;
-  public static Vector3 Eval(Vector3 c){ var c0=c; c=M(In,c); c=new Vector3(P(C(c.x)),P(C(c.y)),P(C(c.z))); float l=c.x*.2126f+c.y*.7152f+c.z*.0722f; c=new Vector3(l,l,l)+(c-new Vector3(l,l,l))*sat; c=M(Out,c); { float l0=c0.x*.2126f+c0.y*.7152f+c0.z*.0722f; float l1=Mathf.Clamp01(c.x*.2126f+c.y*.7152f+c.z*.0722f); if(l0>1e-5f){ var h=new Vector3(Mathf.Pow(c0.x/l0,1/2.2f),Mathf.Pow(c0.y/l0,1/2.2f),Mathf.Pow(c0.z/l0,1/2.2f))*l1; float mx=Mathf.Max(h.x,Mathf.Max(h.y,h.z)); if(mx>1){ float q=(1-l1)/Mathf.Max(mx-l1,1e-4f); h=new Vector3(l1,l1,l1)+(h-new Vector3(l1,l1,l1))*Mathf.Clamp01(q); } float warm=Mathf.Clamp01((c0.x-c0.z)/Mathf.Max(c0.x,1e-5f)*1.3f-.45f); c=Vector3.Lerp(c,h,keep*(.25f+.75f*warm)); } } return new Vector3(Mathf.Pow(Mathf.Clamp01(c.x),2.2f),Mathf.Pow(Mathf.Clamp01(c.y),2.2f),Mathf.Pow(Mathf.Clamp01(c.z),2.2f)); }
+  // fire is the exception: each colour is burnt in on its own, so a red flame turns orange and then yellow where it is hottest, as film shows it
+  public static float keep=.86f;
+  public static Vector3 Eval(Vector3 c){ var c0=c; c=M(In,c); c=new Vector3(P(C(c.x)),P(C(c.y)),P(C(c.z))); float l=c.x*.2126f+c.y*.7152f+c.z*.0722f; c=new Vector3(l,l,l)+(c-new Vector3(l,l,l))*sat; c=M(Out,c); { float warm=Mathf.SmoothStep(0,1,Mathf.Clamp01(((c0.x-c0.z)/Mathf.Max(c0.x,1e-5f)-.80f)/.16f)); if(warm>0) c=Vector3.Lerp(c,new Vector3(P(C(c0.x)),P(C(c0.y*1.15f)),P(C(c0.z))),keep*warm); } return new Vector3(Mathf.Pow(Mathf.Clamp01(c.x),2.2f),Mathf.Pow(Mathf.Clamp01(c.y),2.2f),Mathf.Pow(Mathf.Clamp01(c.z),2.2f)); }
   public static Texture3D Lut(){ var pa=GraphicsSettings.currentRenderPipeline as HDRenderPipelineAsset; int n=pa?pa.currentPlatformRenderPipelineSettings.postProcessSettings.lutSize:32; t=new Texture3D(n,n,n,TextureFormat.RGBAFloat,false){filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp,name="film"}; var p=new Color[n*n*n]; var x=new float[n]; for(int i=0;i<n;i++) x[i]=Mathf.Max(0,(Mathf.Pow(10,(i/(n-1f)-.386036f)/.244161f)-.047996f)/5.555556f); for(int b=0;b<n;b++) for(int g=0;g<n;g++) for(int r=0;r<n;r++){ var c=Eval(new Vector3(x[r],x[g],x[b])); p[(b*n+g)*n+r]=new Color(c.x,c.y,c.z,1); } t.SetPixels(p); t.Apply(false); return t; }
 }}
