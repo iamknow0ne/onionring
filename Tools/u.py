@@ -29,7 +29,13 @@ def up():
                 if q: os.system("osascript -l JavaScript -e \"ObjC.import('AppKit'); \\$.NSRunningApplication.runningApplicationWithProcessIdentifier(%s).activateWithOptions(3)\" >/dev/null 2>&1"%q[0])
             time.sleep(1)
     return port()
-def call(t,p={},to=60):
+def call(t,p={},to=60): # the bridge drops the line now and then, above all just after a reload
+    for k in range(5):
+        try: return call1(t,p,to)
+        except (EOFError,ConnectionError):
+            if k==4: raise
+            time.sleep(1.5+k)
+def call1(t,p={},to=60):
     s=socket.create_connection(('127.0.0.1',up()),timeout=to); s.settimeout(to); h=b''
     while not h.endswith(b'\n'): h+=s.recv(1)
     m=json.dumps({'type':t,'params':p}).encode(); s.sendall(struct.pack('>Q',len(m))+m)

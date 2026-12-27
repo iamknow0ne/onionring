@@ -9,6 +9,7 @@ A third-person, souls-style roguelite on a snowbound island. Unity 6000.5.1f1, H
 | | |
 |---|---|
 | ![Vael](docs/vael.jpg) | ![Fire in the snow](docs/fire.jpg) |
+| ![What a fight leaves in the snow](docs/snow.jpg) | ![A hole in the lake ice](docs/lake.jpg) |
 | ![The drowned lake at dusk](docs/lake.jpg) | ![A camp on day two](docs/camp.jpg) |
 | ![In the saddle](docs/horse.jpg) | ![The satchel](docs/satchel.jpg) |
 | ![Under the mountain](docs/cliffs.jpg) | ![The skill tree](docs/skills.jpg) |
@@ -41,6 +42,8 @@ Everything can be remapped in Settings. If you ever get wedged between rocks, pa
 - **Fire** spreads through grass and timber, sets off pitch, boils water to steam, melts lake ice and frees the frozen.
 - **Frost** slows, then freezes; a heavy blow shatters what is frozen. It puts out fires, closes holes in the ice and lays floes on the sea.
 - **Water** puts fires out, and makes the next frost or lightning worse. Rain counts.
+- **Snow, ash and mud** keep what is done to them, to the centimetre (`Ground.cs`, `GloamPress.shader`): boots with heel and toe, hooves, claws, the trench of a roll, the cut of a blade that swung too low, the hollow a body leaves, craters with their thrown rim. Walls are real geometry, the sun casts shadows into them, blood soaks in, and wind and snowfall fill them again.
+- **Pools and holes in the lake** carry a real wave simulation (`GloamRipple.shader`): legs throw wakes, blades, arrows, limbs and rain make rings, and the banks send them back. Thin ice breaks where you wade, plates float, bodies and timber bob, iron sinks, clothes stay wet to the height the water reached.
 - **Lightning** jumps between anything wet, and strikes on its own in a thunderstorm.
 - Walls, trees, barrels, carts and the ground itself break.
 - **Blades cut where they land.** A swing is traced step by step to the first surface its edge meets. Trees take a notch there, at that angle; the notches deepen until the trunk goes over and leaves a ringed stump. Posts and palisades part along the line of the blow, stone keeps a scratch, and limbs come off across the plane of the blade.
@@ -104,10 +107,10 @@ Tools/.venv/bin/python Tools/world.py   # heightmap, ground maps, placement
 Tools/.venv/bin/python Tools/roads.py   # bench the steep roads so they can be walked
 Tools/.venv/bin/python Tools/biomes.py  # weathered crags, who grows where, bog pools, shore stones, the chart of the surf
 bash Tools/flora.sh                     # spruces, birches, alders, reeds, heather (with Unity open)
-Tools/.venv/bin/python Tools/sfx.py && Tools/.venv/bin/python Tools/sfx2.py
+cd Tools; .venv/bin/python sfxget.py go; .venv/bin/python sfxreal.py; .venv/bin/python sfxscore.py weather score; .venv/bin/python sfxcheck.py; cd ..   # real recordings, cut and layered; sources in SOUNDS.md
 python3 Tools/mksg.py                   # shader graphs
 ```
-Horse: `horse2.py` in Blender, `horsetex.py`, then `Gloam.Ed.Steed.Make()`. Charms: `Tools/.venv/bin/python Tools/charms.py`. Pictures of the armour: `Gloam.Ed.Icons.Gear()`. Hooves and the horse's voice: `Tools/sfx3.py`. Crows and axe blows: `Tools/sfx4.py`. The inside of what a blade opens (wood rings, flesh, bone): `Tools/.venv/bin/python Tools/cuttex.py`, then `Kit.Cuts()`.
+Horse: `horse2.py` in Blender, `horsetex.py`, then `Gloam.Ed.Steed.Make()`. Charms: `Tools/.venv/bin/python Tools/charms.py`. Pictures of the armour: `Gloam.Ed.Icons.Gear()`. The inside of what a blade opens (wood rings, flesh, bone): `Tools/.venv/bin/python Tools/cuttex.py`, then `Kit.Cuts()`.
 
 Characters: run `Chars.Rest(...)`, then `bl_armor.py`, `mailtex.py`, `steeltex.py`, then `Dresser.All` and `Clips.Build`.
 

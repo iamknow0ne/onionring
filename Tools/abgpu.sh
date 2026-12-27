@@ -1,0 +1,5 @@
+# abgpu.sh: the same view with and without the pressed-ground detail, four times over, because other programs may be using the graphics card
+F(){ python3 Tools/u.py cs 'return Time.frameCount+" "+Time.realtimeSinceStartup;' | head -1; }
+R(){ A=($(F)); sleep 5; B=($(F)); python3 -c "print('$1 %.1f ms'%(1000*(${B[1]}-${A[1]})/(${B[0]}-${A[0]})))"; }
+python3 Tools/u.py cs 'Gloam.Warm_.Look(0); Gloam.Inp.botMove=Vector2.zero; Gloam.Bot.Off(); Gloam.Inp.bot=true; Gloam.Game.I.Warp(new Vector3(105,0,300)); for(int i=0;i<60;i++) Gloam.Press.Boot(Gloam.Player.I.transform.position+new Vector3(Random.Range(-6f,6f),0,Random.Range(-6f,6f)),Random.value*360,i%2==0,1,.6f); return 1;' >/dev/null; sleep 2
+for i in 1 2 3 4; do python3 Tools/u.py cs 'Gloam.Press.I.enabled=true; if(Gloam.Warm_.p1.z>30) Shader.SetGlobalVector("_GPressP",new Vector4(Gloam.Warm_.p1.x,Gloam.Warm_.p1.y,36,36f/2048)); return 1;' >/dev/null; sleep 1; R on; python3 Tools/u.py cs 'var v=Shader.GetGlobalVector("_GPressP"); if(v.z>0) Gloam.Warm_.p1=new Vector3(v.x,v.y,v.z); Gloam.Press.I.enabled=false; Shader.SetGlobalVector("_GPressP",Vector4.zero); return 1;' >/dev/null; sleep 1; R off; done
