@@ -362,6 +362,46 @@ MonoBehaviour:
   opacity:
     m_OverrideState: 1
     m_Value: 1
+--- !u!114 &-5772391383391944672
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b26636fd91bf64f97b6f41953de10cc5, type: 3}
+  m_Name: GloamLens
+  m_EditorClassIdentifier: Assembly-CSharp::Gloam.GloamLens
+  active: 1
+  amount:
+    m_OverrideState: 1
+    m_Value: 0
+  highlight:
+    m_OverrideState: 1
+    m_Value: 0.72
+  shadow:
+    m_OverrideState: 1
+    m_Value: 0.74
+  detail:
+    m_OverrideState: 1
+    m_Value: 1.12
+  mid:
+    m_OverrideState: 1
+    m_Value: -2.47
+  night:
+    m_OverrideState: 1
+    m_Value: 0
+  nightAt:
+    m_OverrideState: 1
+    m_Value: -3.2
+  halation:
+    m_OverrideState: 1
+    m_Value: 0.3
+  share:
+    m_OverrideState: 1
+    m_Value: 0.4
 --- !u!114 &-5598838699172618474
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -1800,6 +1840,7 @@ MonoBehaviour:
   - {fileID: -3805592304576276205}
   - {fileID: 3354735723767368160}
   - {fileID: -8435329256295228024}
+  - {fileID: -5772391383391944672}
 --- !u!114 &123401503089709106
 MonoBehaviour:
   m_ObjectHideFlags: 3

@@ -24,7 +24,9 @@ def up():
     for i in range(25):
         try: return port()
         except IOError:
-            if i%6==3 and not os.popen('pgrep -f "MacOS/Unity -batchmode -projectPath"').read(): os.system('open -a /Applications/Unity/Hub/Editor/6000.5.1f1/Unity.app')
+            if i%6==3: # bring this project's own editor forward, never another one
+                q=os.popen('pgrep -f "MacOS/Unity -projectPath '+os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))+' "').read().split()
+                if q: os.system("osascript -l JavaScript -e \"ObjC.import('AppKit'); \\$.NSRunningApplication.runningApplicationWithProcessIdentifier(%s).activateWithOptions(3)\" >/dev/null 2>&1"%q[0])
             time.sleep(1)
     return port()
 def call(t,p={},to=60):

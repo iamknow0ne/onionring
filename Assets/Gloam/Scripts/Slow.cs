@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using UnityEngine; using Unity.Profiling; using System.Text; using System.Collections.Generic;
 namespace Gloam {
 // logs what the slow frames were spending their time on

@@ -9,7 +9,7 @@ float4 _GWind,_GTrailP,_GClimate,_GPush[4],_GRing; // climate: x snow, y wet, z 
 float4 _GIsland; // x size, y origin
 #if !GPRE
 TEXTURE2D_ARRAY(_GTAlb); TEXTURE2D_ARRAY(_GTNor); TEXTURE2D_ARRAY(_GTMsk);
-TEXTURE2D(_GCtl0); TEXTURE2D(_GCtl1); TEXTURE2D(_GAux); TEXTURE2D(_GTrail); TEXTURE2D(_GTrail2);
+TEXTURE2D(_GCtl0); TEXTURE2D(_GCtl1); TEXTURE2D(_GAux); TEXTURE2D(_GTrail); TEXTURE2D(_GTrail2); TEXTURE2D(_GSkyVis); float _GSkyK;
 SAMPLER(gloam_trilinear_repeat_aniso8_sampler); SAMPLER(gloam_linear_clamp_sampler);
 #define SREP gloam_trilinear_repeat_aniso8_sampler
 #define SCLA gloam_linear_clamp_sampler
@@ -20,6 +20,8 @@ float gf2(float2 p){ return gn2(p)*.5+gn2(p*2.03+7.1)*.27+gn2(p*4.1+3.7)*.15+gn2
 float3 gun(float4 n,float s){ // DXT5nm / BC5 / RGB
     float3 r; n.a*=n.r; r.xy=(n.ag*2-1); r.z=sqrt(saturate(1-dot(r.xy,r.xy))); r.xy*=s; return normalize(r+float3(0,0,1e-4)); }
 #if !GPRE
+// open sky at this spot: r what the hills leave, g what the crowns and walls take, b height of the ground
+float gsky(float3 P){ float4 w=SAMPLE_TEXTURE2D_LOD(_GSkyVis,SCLA,(P.xz-_GIsland.y)/_GIsland.x,0); float h=max(P.y-w.b,0); float a=lerp(w.r*w.r,1,saturate(h/28)); a*=1-w.g*.78*saturate(1-h/12); return lerp(1,a,_GSkyK); }
 float4 gtrail(float3 p){ float2 u=(p.xz-_GTrailP.xy)/max(_GTrailP.z,1)+.5; float2 e=smoothstep(.5,.44,abs(u-.5)); return SAMPLE_TEXTURE2D_LOD(_GTrail,SCLA,u,0)*e.x*e.y; }
 // anything standing between the lens and the hero is stippled away
 float4 _GHero; // xyz centre, w on
@@ -74,7 +76,7 @@ void SurfProp_float(float3 POS,float3 NRM,float3 TAN,float3 BIT,float4 UV,float4
  { float fk=max(FxV.x,gtrail2(POS).b*saturate(gN.y*.5+.75)*.8); gfrost(POS,gN,fk,c,Smooth,N,Metal); if(FxV.x>.9){ float n=gf2(OPOS.xy*8+OPOS.z*5.3),e=abs(gn2(OPOS.yz*11+OPOS.x*7)-.5); c=lerp(float3(.09,.20,.27),float3(.50,.66,.74),smoothstep(.34,.72,n)); c=lerp(float3(.80,.90,.95),c,smoothstep(.0,.07,e)); Smooth=lerp(.93,.62,smoothstep(.5,.8,n)); Metal=0; em+=float3(.10,.35,.6)*9*(1-smoothstep(.0,.2,e)); } }
  if(Blood>.001){ float2 bu=Tri>.5?POS.xz*2+POS.y*3:UV.xy*9; float bn=gf2(bu); gblood(saturate(Blood*1.25-.05),bn,c,Smooth,N,gN,Metal); }
  float d=gf2(OPOS.xy*6+OPOS.z*4); Alp=gsee(POS); if(Dis>.001){ float e=d-Dis*1.15+.02; Alp=e>0?Alp:0; em+=float3(6,1.6,.35)*30*smoothstep(.07,0,e); c=lerp(c,.01,smoothstep(.2,.02,e)); }
- oAlb=c; oN=N; Emis=em;
+ oAlb=c; oN=N; Emis=em; AO*=gsky(POS);
 #endif
 }
 void SurfLeaf_float(float3 POS,float3 NRM,float3 TAN,float3 BIT,float4 UV,float4 VC,bool FF,UnityTexture2D Alb,UnityTexture2D Nor,UnityTexture2D Msk,float4 Tint,float Snow,float Dis,
@@ -84,7 +86,7 @@ void SurfLeaf_float(float3 POS,float3 NRM,float3 TAN,float3 BIT,float4 UV,float4
 #else
  float4 a=SAMPLE_TEXTURE2D(Alb.tex,SREP,UV.xy),m=SAMPLE_TEXTURE2D(Msk.tex,SREP,UV.xy); float3 t=gun(SAMPLE_TEXTURE2D(Nor.tex,SREP,UV.xy),1); float3 gN=normalize(NRM); float3 N=normalize(t.x*TAN+t.y*BIT+t.z*gN);
  float v=gn2(POS.xz*.12)*.5+VC.r*.5; oAlb=a.rgb*Tint.rgb*(.95+.55*v); float sn=saturate(Snow)*_GClimate.x*smoothstep(.30,.95,gN.y*.85+(gn2(POS.xz*2.3+POS.y*2)-.5)*1.0+(gn2(UV.xy*70)-.5)*.50+.10); sn*=lerp(.03,1,smoothstep(.0,.018,a.g-a.r)); { float rime=step(Snow,.5)*saturate(Snow*2.86)*_GClimate.x*smoothstep(.25,.95,VC.b*1.05+(gn2(POS.xz*3.1)-.5)*.75+(gn2(UV.xy*90+POS.xz*5)-.5)*.5)*smoothstep(.2,.7,gn2(POS.xz*.21+3)*1.25); sn=max(sn,rime*.95); } oAlb=lerp(oAlb,float3(.78,.83,.89),saturate(sn)*.85);
- oN=N; Metal=0; Smooth=lerp(m.a*.8,.75,_GClimate.y*.6); Smooth=lerp(Smooth,.3,sn); AO=m.g*VC.a; Emis=0; Trans=lerp(.35,.8,sn)*lerp(.04,1,smoothstep(.0,.018,a.g-a.r)); Alp=a.a*gsee(POS);
+ oN=N; Metal=0; Smooth=lerp(m.a*.8,.75,_GClimate.y*.6); Smooth=lerp(Smooth,.3,sn); AO=m.g*VC.a*gsky(POS); Emis=0; Trans=lerp(.35,.8,sn)*lerp(.04,1,smoothstep(.0,.018,a.g-a.r)); Alp=a.a*gsee(POS);
  if(Dis>.001){ float e=gf2(UV.xy*14+VC.r*5)-Dis*1.15+.02; Alp=e>0?Alp:0; Emis=float3(6,1.6,.35)*25*smoothstep(.09,0,e); oAlb*=smoothstep(0,.25,e); }
 #endif
 }
@@ -151,7 +153,7 @@ void SurfTerrain_float(float3 POS,float3 NRM,float4 UV,float Dummy,out float3 oA
  float bn=gf2(POS.xz*5.5); gblood(tr.g,bn,c,sm,N,gN,met); c=lerp(c,c*float3(.12,.10,.09),saturate(tr.b));
  float ca=c1.z; float crv=abs(gf2(POS.xz*.33+gf2(POS.xz*.9)*.6)-.5); float crk=smoothstep(.026,.0,crv)+smoothstep(.09,.0,crv)*.10; float crm=smoothstep(.62,1.02,ca*(1-edge)+gn2(POS.xz*.05)*.42-.18); c*=1-.55*smoothstep(.10,.0,crv)*crm; Emis=float3(9,1.7,.18)*42*_GClimate.w*crk*crm*(.6+.4*sin(_GClimate.z*.7+POS.x*.2)); Emis+=float3(9,2.1,.3)*30*saturate(tr.a)*gn2(POS.xz*9+_GClimate.z*.6);
  { float gk=gleam*(1-saturate(tr.g*2))*(1-saturate(tr.b*2)); N=normalize(lerp(N,normalize(gN+gleamN),gk)); sm=lerp(sm,.90,gk); } // single crystals, each facing its own way, lit by the real sun and its real shadows
- oAlb=c*(.86+.28*ax.b); oN=N; Metal=met; Smooth=sm; AO=m.g*lerp(1,ax.b,.6);
+ oAlb=c*(.86+.28*ax.b); oN=N; Metal=met; Smooth=sm; AO=m.g*lerp(1,ax.b,.6)*gsky(POS);
 #endif
 }
 void VertTerrain_float(float3 POS,float3 NRM,float Dummy,out float TFac,out float3 TDis){
