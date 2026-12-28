@@ -1,0 +1,5 @@
+# abold.sh <old .app>: yesterday's build and today's, turn about, because other programs share this machine: frame rate and how far the bot gets
+cd "$(dirname "$0")/.."; S="$HOME/Library/Application Support/hostin/Gloamreach"; N=Builds/Mac/Gloamreach.app
+st(){ rm -rf /tmp/ab; mkdir /tmp/ab; "$1/Contents/MacOS/Gloamreach" -selftest /tmp/ab -screen-width 1600 -screen-height 900 -screen-fullscreen 0 -logFile /tmp/ab/log.txt >/dev/null 2>&1 & P=$!; for i in $(seq 1 40); do sleep 4; kill -0 $P 2>/dev/null || break; done; echo "$2 $(grep fps /tmp/ab/report.txt | sed 's/^[0-9,]* *//; s/, slowest frame/ worst/; s/, scale/ sc/' | tr '\n' ';')"; rm -f "$S/"*-test.json; }
+pt(){ "$1/Contents/MacOS/Gloamreach" -playthrough $3 .6 4 -screen-width 960 -screen-height 540 -screen-fullscreen 0 -logFile /tmp/ab_$2.log >/dev/null 2>&1; echo "$2 $3 $(grep '^EV' /tmp/ab_$2.log | tail -1 | cut -c1-160) exc $(grep -c Exception /tmp/ab_$2.log)"; rm -f "$S/"*-test.json; }
+for k in 1 2; do st "$1" old; st $N new; done; for c in warden hound; do for k in 1 2; do pt "$1" old $c; pt $N new $c; done; done; echo ABDONE

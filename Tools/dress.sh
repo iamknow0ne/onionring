@@ -1,0 +1,2 @@
+# dress.sh: import the armour again, build every worn piece and its picture (editor)
+cd "$(dirname "$0")/.."; python3 Tools/u.py stop; python3 Tools/u.py build | tail -4 | cut -c1-300; python3 Tools/u.py cs 'UnityEditor.AssetDatabase.ImportAsset("Assets/Gloam/Art/Models/armor2.fbx",UnityEditor.ImportAssetOptions.ForceUpdate); Gloam.Ed.Dresser.Mats(); Gloam.Ed.Dresser.Wear(); return 1;'; for i in 1 2 3; do sleep 5; done; python3 Tools/u.py cs 'var s=Gloam.Ed.Dresser.Gear(); return s;' | tail -c 1800; bash Tools/cycle.sh bash Tools/portraits.sh; echo FIN2

@@ -62,3 +62,45 @@ tw=np.sin(v*11); draw('cord',[(np.maximum(abs(u-.13*tw)-.085,abs(v)-.72),.085,(.
 hrt=np.minimum(np.minimum(L(u+.22,v-.14),L(u-.22,v-.14))-.28,np.maximum(abs(u)*.74+abs(v+.02)*.68-.33,v-.10)) ; ck=np.minimum(seg(.05,.32,-.08,.08,.014),np.minimum(seg(-.08,.08,.10,-.10,.014),seg(.10,-.10,-.02,-.36,.012))); draw('glass',[(hrt,.22,(.86,.46,.52),.2,.30),(np.maximum(ck,hrt+.02),.012,(1,.95,.95),0,.8)])
 cr=L((u)*(1+.10*n1),(v+.08)*1.35)-.46; draw('crumb',[(cr,.24,(.56,.36,.16),0,0),(np.maximum(cr+.16,-(v+.06)),.05,(.80,.62,.36),0,0)]+[(circ(a,b,c),.05,(.62,.42,.20),0,0) for a,b,c in((-.56,-.52,.07),(.52,-.56,.055),(.22,-.66,.04))],cord=False)
 print('charms drawn')
+
+# ---- ten more charms
+import shutil
+bot=np.minimum(box(0,-.18,.34,.34,.10),box(0,.26,.13,.12,.03)); draw('ink',[(bot,.16,(.16,.18,.36),.3,0),(box(0,.40,.17,.045,.03),.05,(.60,.44,.2),1,0),(box(0,-.22,.24,.17,.05),.05,(.04,.05,.14),0,0),(np.minimum(seg(.10,.36,.52,.86,.022),np.maximum(L((u-.40)*1.0+(v-.72)*-.84,((u-.40)*.84+(v-.72))*.42)-.13,-9)),.03,(.78,.76,.72),0,0)],cord=False)
+draw('lens',[(circ(-.06,.12,.44),.10,(.62,.44,.18),1,0),(circ(-.06,.12,.36),.10,(.50,.66,.82),.2,.25),(np.maximum(circ(-.06,.12,.33),L(u+.18,v-.26)-.17),.02,(.85,.94,1),0,.55),(seg(.27,-.21,.56,-.62,.07),.07,(.34,.20,.12),0,0),(seg(.27,-.21,.34,-.31,.085),.05,(.62,.44,.18),1,0)],cord=False)
+draw('cinch',[(np.maximum(abs(v+.06+.10*np.sin(u*2.2))-.16,abs(u)-.80),.06,(.36,.21,.12),0,0),(np.maximum(box(0,-.06,.27,.31,.09),-box(0,-.06,.15,.19,.05)),.08,(.58,.56,.54),1,0),(seg(0,-.06,.24,-.06,.035),.035,(.68,.66,.62),1,0)]+[(circ(k,-.06-.10*np.sin(k*2.2),.028),.02,(.05,.04,.03),0,0) for k in(-.66,-.50,-.36,.40,.56,.70)],cord=False)
+draw('knuckle',[(np.maximum.reduce([np.minimum.reduce([circ(-.42+.28*i,.10-.05*abs(i-1.5),.19) for i in range(4)]+[box(0,-.22,.54,.18,.10)]),-np.minimum.reduce([circ(-.42+.28*i,.10-.05*abs(i-1.5),.095) for i in range(4)])]),.10,iron,1,0)]+[(circ(-.42+.28*i,.30-.05*abs(i-1.5),.05),.05,silver,1,0) for i in range(4)],cord=False)
+br=[(np.maximum(abs(u-.17*np.sin(v*8+ph))-.095,abs(v+.02)-.60),.09,c,0,0) for ph,c in((0,(.50,.09,.11)),(2.09,(.62,.14,.12)),(4.19,(.38,.06,.09)))]; draw('braid',br+[(box(0,.62,.20,.055,.02),.05,gold,1,0),(box(0,-.62,.16,.05,.02),.05,gold,1,0),(np.maximum(abs(u)-.16*np.clip((-.62-v)/.2,0,1)-.03,np.maximum(v+.64,-.90-v)),.05,(.50,.09,.11),0,0)],cord=False)
+Uf,Vf=rot(1.05); vane=np.maximum(abs(Vf+.05*Uf*Uf)-.19*np.sqrt(np.clip(1-((Uf-.08)/.66)**2,0,1))-.004,abs(Uf-.08)-.66); slit=np.minimum.reduce([seg(0,0,.001,.001,0.0)]+[np.maximum(abs(Uf-k-.35*abs(Vf))-.010,abs(Vf)-.2) for k in(-.28,.02,.34)]); draw('feather',[(np.maximum(vane,-slit),.10,(.52,.55,.60),0,0),(np.maximum(abs(Vf+.05*Uf*Uf)-.018,abs(Uf+.04)-.78),.02,(.80,.80,.78),0,0)],cord=False)
+sd=np.maximum(L(u*1.45,(v+.05)*(.92+.22*np.clip(v,-1,1)))-.46,-9); draw('seed',[(sd,.24,(.28,.44,.54),.2,.10)]+[(np.maximum(seg(0,-.05,.30*np.cos(a),-.05+.36*np.sin(a),.014),sd+.03),.014,(.86,.96,1),0,.75) for a in np.arange(6)*np.pi/3+.5]+[(np.maximum(circ(0,-.05,.07),-9),.06,(.92,.99,1),0,.9)])
+P=[(-.52,-.02),(-.20,.52),(.30,.46),(.54,.02),(.26,-.50),(-.30,-.46)]; d=-9*np.ones_like(u)
+for i in range(6):
+    (ax,ay),(bx,by)=P[i],P[(i+1)%6]; ex,ey=bx-ax,by-ay; l=np.hypot(ex,ey); d=np.maximum(d,((u-ax)*(-ey)+(v-ay)*ex)/l)
+draw('lode',[(d+.02*n1,.20,(.16,.15,.18),1,0)]+[(seg(np.cos(a)*r0,np.sin(a)*r0,np.cos(a)*r1,np.sin(a)*r1,.018),.018,(.66,.67,.72),1,0) for a,r0,r1 in((.3,.36,.70),(.75,.40,.76),(1.3,.36,.66),(2.0,.40,.74),(2.7,.38,.72),(3.6,.36,.66),(4.4,.36,.72),(5.4,.40,.76))],cord=False)
+tb=u+.16*v*v; draw('tooth',[(np.maximum(abs(tb)-.27*np.clip((v+.62)/.95,0,1)**.55,np.maximum(v-.44,-(v+.14)-.35*u-.12*np.sin(u*22))),.20,(.66,.60,.48),0,0),(np.maximum(abs(tb)-.23,np.maximum(v-.44,-(v+.06)-.35*u-.12*np.sin(u*22))),.05,(.80,.75,.62),0,0),(np.maximum(abs(tb+.30)-.20*np.clip((v+.62)/.95,0,1)**.55,np.maximum(v+.24+.35*u,-.62-v)),.12,(.62,.55,.42),0,0)],cord=False)
+wx=circ(0,-.04,.50+.035*np.sin(7*np.arctan2(v+.04,u)+1)+.02*np.sin(13*np.arctan2(v+.04,u))); draw('wax',[(wx,.14,(.52,.05,.07),0,0),(abs(circ(0,-.04,.35))-.022,.03,(.66,.09,.10),0,0)]+[(np.minimum(L((u*np.cos(a)+(v+.04)*np.sin(a))*3.2,(-u*np.sin(a)+(v+.04)*np.cos(a)))-.27,9),.03,(.70,.11,.11),0,0) for a in(0,np.pi/2)],cord=False)
+
+# ---- fourteen words, cut into black iron and still hot
+def sig(name,c,shapes,glow=.92):
+    c=np.array(c); draw(name,[(circ(0,0,.90),.10,(.055,.056,.068),1,0),(abs(circ(0,0,.80))-.018,.016,tuple(c*.55),1,.35)]+[(circ(.80*np.cos(a),.80*np.sin(a),.045),.03,tuple(c*.7),1,.4) for a in np.arange(4)*np.pi/2+np.pi/4]+[(s-.028,.05,tuple(c*.42),0,.55) for s in shapes]+[(s,.05,tuple(np.clip(c*1.15+.12,0,1)),0,glow) for s in shapes],cord=False); shutil.move('Assets/Gloam/Resources/I/q_%s.png'%name,'Assets/Gloam/Resources/I/s_%s.png'%name)
+mini=np.minimum; Fi=(1,.40,.08); Ic=(.45,.80,1); St=(.52,.58,1); Li=(1,.74,.32); Bl=(.95,.10,.12); Vo=(.66,.42,1); Ea=(.86,.66,.42)
+def star4(x,y,r,p=.56): return ((np.clip(abs(u-x)/r,1e-6,9)**p+np.clip(abs(v-y)/r,1e-6,9)**p)-1)*r*.35
+Ul,Vl=rot(np.pi/4); sig('lance',Fi,[np.maximum(abs(Vl)-.115*np.clip((.62-Ul)/.55,0,1)*np.clip((Ul+.75)/.9,0,1)**.4-.004,abs(Ul)-.62)]+[seg(-.50,-.14+k*.0,-.16+k*.1,-.02+k*.1,.026) for k in(0,)]+[seg(-.14,-.50,-.02,-.16,.026)])
+sig('fan',Ic,[np.maximum(L((u*np.cos(a)+(v+.52)*np.sin(a))/1-0,0*u)*0+abs(-(u)*np.sin(a)+(v+.52)*np.cos(a))-.05*np.clip(1.02-abs((u*np.cos(a)+(v+.52)*np.sin(a))-.62)/.42,0,1),abs((u*np.cos(a)+(v+.52)*np.sin(a))-.62)-.40) for a in np.pi/2+np.array([-.70,-.35,0,.35,.70])])
+sig('fork',St,[mini.reduce([seg(0,.62,-.10,.30,.036),seg(-.10,.30,.08,.20,.032),seg(.08,.20,-.06,-.06,.030)]),mini.reduce([seg(-.06,-.06,-.34,-.24,.026),seg(-.34,-.24,-.26,-.36,.022),seg(-.26,-.36,-.46,-.56,.016)]),mini.reduce([seg(-.06,-.06,.26,-.20,.026),seg(.26,-.20,.18,-.34,.022),seg(.18,-.34,.42,-.58,.016)]),seg(-.06,-.06,.0,-.62,.018)])
+sig('dawn',Li,[np.maximum(circ(0,-.16,.27),-(v+.16)),box(0,-.24,.58,.024,.01),box(0,-.38,.38,.020,.01)]+[seg(np.cos(a)*.38,-.16+np.sin(a)*.38,np.cos(a)*.60,-.16+np.sin(a)*.60,.026) for a in np.linspace(.18,np.pi-.18,7)])
+sig('shell',Li,[abs(np.maximum(L(u*1.12,(v-.10)*.9)-.46,-(v+.46)-9))-.030,np.maximum(abs(L(u*1.12,(v-.10)*.9)-.30)-.020,-9),star4(0,.10,.24)])
+sig('wisps',Vo,[circ(.44*np.cos(a),.44*np.sin(a),.075+.012*i) for i,a in enumerate(np.arange(5)*2*np.pi/5+np.pi/2)]+[np.maximum(abs(circ(0,0,.44))-.012,-mini.reduce([circ(.44*np.cos(a),.44*np.sin(a),.17) for a in np.arange(5)*2*np.pi/5+np.pi/2])),circ(0,0,.09)])
+sig('step',Vo,[np.maximum(abs(u+.40)-.05,abs(v)-.44),np.maximum(abs(u-.40)-.05,abs(v)-.44)]+[np.maximum(abs(u-k)-.030,abs(v)-h) for k,h in((-.24,.012),(-.12,.012),(0,.012),(.12,.012),(.24,.012))]+[mini(seg(.10,.17,.26,0,.022),seg(.26,0,.10,-.17,.022))])
+sig('pyre',Fi,[mini(L(u*1.4,v+.10)-.18,L(u*(1.5+np.clip(v,0,1)*3.4)-.06*np.sin(v*8),(v-.02)*.66)-.18)]+[np.maximum(abs(circ(0,-.04,r))-.020,-9) for r in(.42,)]+[mini(circ(.60*np.cos(a),-.04+.60*np.sin(a),.045),9) for a in np.arange(8)*np.pi/4])
+sig('winter',Ic,[mini(seg(0,0,.60*np.cos(a),.60*np.sin(a),.026),mini(mini(seg(.32*np.cos(a),.32*np.sin(a),.48*np.cos(a+.42),.48*np.sin(a+.42),.020),seg(.32*np.cos(a),.32*np.sin(a),.48*np.cos(a-.42),.48*np.sin(a-.42),.020)),mini(seg(.17*np.cos(a),.17*np.sin(a),.27*np.cos(a+.5),.27*np.sin(a+.5),.018),seg(.17*np.cos(a),.17*np.sin(a),.27*np.cos(a-.5),.27*np.sin(a-.5),.018)))) for a in np.arange(6)*np.pi/3+np.pi/6])
+sig('teeth',Ea,[np.maximum(np.maximum(abs(u-x-.10*(v+.44)*np.sign(x))-w*np.clip((h-v)/(h+.44),0,1),-.44-v),v-h) for x,h,w in((-.46,.02,.10),(-.22,.34,.12),(.04,.58,.13),(.30,.26,.12),(.52,-.06,.09))]+[box(0,-.54,.62,.020,.01)])
+thr=[]; 
+for i in range(40):
+    t0,t1=i/40,(i+1)/40; f=lambda t:(-.55+1.1*t,.34*np.sin(t*9.4)*(1-.35*t)); a,b=f(t0),f(t1); thr.append(seg(a[0],a[1],b[0],b[1],.026))
+sig('thread',Bl,[mini.reduce(thr),mini(circ(.52,-.36,.11),L((u-.52)*(1+np.clip(v+.36,0,1)*5),(v+.22)*.8)-.11)])
+fig=lambda x:mini(circ(x,.36,.13),np.maximum(abs(u-x)-.10-.14*np.clip((.20-v)/.7,0,1),np.maximum(v-.18,-.56-v))); sig('shadow',Vo,[fig(-.16),np.maximum(abs(fig(.20))-.018,-(fig(-.16)-.05))])
+sp=[]
+for k in range(3):
+    q=[(lambda t:( (.12+.50*t)*np.cos(t*3.6+k*2.094),(.12+.50*t)*np.sin(t*3.6+k*2.094)))(i/16) for i in range(17)]; sp.append(mini.reduce([seg(*q[i],*q[i+1],.040*(1-i/20)) for i in range(16)]))
+sig('well',Vo,sp+[circ(0,0,.085)])
+sig('rain',Li,[mini(circ(x,y,r),np.maximum(abs((u-x)*.8-(v-y)*.6)-r*.8*np.clip(1-((u-x)*.6+(v-y)*.8)/(r*5.5),0,1),np.maximum(-((u-x)*.6+(v-y)*.8),((u-x)*.6+(v-y)*.8)-r*5.5))) for x,y,r in((-.30,-.34,.105),(.12,-.16,.085),(-.20,.14,.065),(.30,-.48,.060),(.36,.16,.055))])

@@ -58,7 +58,7 @@ def build():
     if cs('return EditorApplication.isPlaying.ToString();')=='True': cs('EditorApplication.isPlaying=false; return 1;'); time.sleep(3); ready(); os.path.exists('Temp/gloam_test') and os.remove('Temp/gloam_test')
     n=os.path.getsize(LOG); import hashlib; H=lambda d:hashlib.md5(b''.join(open(f,'rb').read() for f in sorted(glob.glob('Assets/Gloam/%s/*.cs'%d)))).hexdigest(); old=json.load(open('/tmp/gloam_hash.json')) if os.path.exists('/tmp/gloam_hash.json') else {}; cur={d:H(d) for d in('Scripts','Editor')}; dl=lambda k:os.path.getmtime('Library/ScriptAssemblies/%s.dll'%k)
     need=[(k,dl(k)) for k,d in (('Assembly-CSharp','Scripts'),('Assembly-CSharp-Editor','Editor')) if old.get(d)!=cur[d]]
-    call('refresh_unity',{'mode':'force','scope':'all','compile':'request','wait_for_ready':False},30); e=time.time()+30; er=[]
+    call('refresh_unity',{'mode':'force','scope':'all','compile':'request','wait_for_ready':False},240); e=time.time()+30; er=[]
     while time.time()<e:
         time.sleep(1); f=open(LOG,'rb'); f.seek(n); x=f.read().decode('utf8','replace'); er=sorted(set(re.findall(r'.*error CS.*',x)))
         if er or all(dl(k)>t for k,t in need): break

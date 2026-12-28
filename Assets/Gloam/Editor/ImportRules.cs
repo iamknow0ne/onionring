@@ -3,6 +3,7 @@ using UnityEditor; using UnityEngine;
 class ImportRules : AssetPostprocessor {
     void OnPreprocessTexture() {
         var t = (TextureImporter)assetImporter; string p = assetPath, l = p.ToLowerInvariant();
+        if (p.Contains("/Resources/Fire/")) { t.sRGBTexture = false; t.maxTextureSize = 4096; t.wrapMode = TextureWrapMode.Clamp; t.mipmapEnabled = true; t.anisoLevel = 4; t.alphaIsTransparency = false; t.textureCompression = TextureImporterCompression.CompressedHQ; t.npotScale = TextureImporterNPOTScale.ToNearest; return; }
         if (!(p.StartsWith("Assets/Gloam/Art") || p.StartsWith("Assets/ThirdParty")) || p.Contains("/Layers/")) return;
         string n = System.IO.Path.GetFileNameWithoutExtension(l);
         bool nor = n.EndsWith("_normal") || n.EndsWith("_normals") || n.EndsWith("_nm") || n.EndsWith("_n") || n.Contains("normal");

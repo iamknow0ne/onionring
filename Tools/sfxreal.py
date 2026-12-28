@@ -158,6 +158,12 @@ def things():
     out('drop',[lay((sp(L(389665),.9)[:int(.5*SR)],0),(cl[k],-7,.02),(sp(L(127555,.5,1.0),.9),-9,.04)) for k in range(3)],-23,.002,.15); out('buy',[L(395824,.25,1.35),L(257347),L(364848)],-25,.002,.3); out('click',[sp(trim(L(i),-34),1.25)[:int(.12*SR)] for i in (137080,137082)],-30,.001,.05); out('lock',[lay((sp(trim(L(386406),-36),1.3)[:int(.12*SR)],0),(sp(cl[2],1.2)[:int(.1*SR)],-9))],-28,.001,.06)
     sp_=[L(i) for i in (406668,406664,406667,399577,404829)]; out('splash',[lay((go(trim(dn(x),-34)),0),(sp(trim(dn(sp_[(k+2)%5]),-34),.7),-5,.05)) for k,x in enumerate(sp_)],-18,.002,.5); out('eat',[fade(L(379343,1,2),.01,.1)],-26)
     cr=dn(L(104008),16); do=[L(398919,1.6,3.3),L(390124),L(394673,4.6,7)]; out('creak',[fade(sp(x,r),.08,.3) for x,r in ((do[0],.55),(do[1],.6),(do[2],.45),(cr,.5),(do[1],.48))],-30,.08,.4)
+@g
+def menus():
+    c=[trim(L(i),-34) for i in (137080,137082)]; lk=trim(L(386406),-40); mt=L(389665); fl=L(398448); lo=L(144495)
+    out('move',[soft(lp(sp(c[k%2],r),5200)[:int(.09*SR)],30,.012) for k,r in enumerate((.92,.98,1.05,1.0))],-37,.001,.04)
+    out('ok',[lay((sp(lk,1.05)[:int(.5*SR)],0),(sp(mt,1.5)[:int(.7*SR)],-9,.02),(sp(c[0],.7),-4))],-25,.001,.3); out('back',[lay((lp(sp(lk,.78),3600)[:int(.4*SR)],0),(sp(c[1],.6),-2,.03))],-28,.001,.2)
+    out('start',[lay((fl,-3),(sp(lo,.75)[:int(5*SR)],-2,.02),(sp(mt,.6)[:int(1.4*SR)],-9),(sp(L(386385),.8),-7,.1))],-19,.002,2.6)
 if __name__=='__main__':
     for k in (sys.argv[1:] or list(G)): print('--',k); G[k]()
     json.dump(sorted(set(json.load(open(D+'/used.json')) if os.path.exists(D+'/used.json') and sys.argv[1:] else [])|set(USED)),open(D+'/used.json','w'))

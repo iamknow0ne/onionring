@@ -31,9 +31,13 @@ Three days, three great foes, one last night. Each day the storm closes on an ar
 | Weapon art | Q | L2 |
 | Heal; throw; next throwable | R; G; T | D-pad up; Square; D-pad down |
 | Swap weapon; coat it | X; Z | D-pad right; D-pad left |
+| Grip: one hand, both hands, one weapon in each hand | V | L1 + D-pad right |
+| Spells: cast the three you keep ready | 1, 2, 3 | L1 + Triangle |
+| Cast the chosen spell; choose the next | B; N | L1 + Triangle; L1 + D-pad left |
 | Interact; lock on; map | E; Tab; M | Triangle; R3; touchpad |
 | Horse: call, mount, dismount | H | Hold Triangle |
-| Satchel (equipment, character, skill tree, carried) | I | Create |
+| From the saddle: jump, and jump again in the air | C | Cross |
+| Satchel (equipment, character, skill tree, spells, carried) | I | Create |
 | Fine aim while drawing a bow or guarding | Mouse | Turn the controller |
 
 Everything can be remapped in Settings. If you ever get wedged between rocks, pause and choose Return to the road.
@@ -52,18 +56,22 @@ Everything can be remapped in Settings. If you ever get wedged between rocks, pa
 - **Bleeding.** Curved blades, claws, the scythe and paired blades fill a wound that opens all at once.
 - Bog, needle floor, birch and spruce stands, reed beds and ash each have their own ground, plants and haze. Crows gather at the castle, the barrow, the village and the standing stones.
 
-Twenty weapons, each with its own swings, art, hit-stop, camera kick, rumble and trigger resistance: swords, greatswords, axes, hammers, a curved blade, paired blades, claws, an estoc, a pike, a halberd, a scythe, a bow, a hatchet that comes back and a staff. Vows, resins, throwables, a trader, rifts, falling stars, stealth and travel between lit Wicklights.
+Thirty weapons, each with its own swings, art, hit-stop, camera kick, rumble and trigger resistance: swords, greatswords, axes, hammers, a curved blade, paired blades, claws, an estoc, a pike, a halberd, a scythe, a bow, a hatchet that comes back, a staff, a rapier, a falchion, a short sword, a war pick, a glaive, a trident, a censer on a chain, a great cleaver, fists and a lance. Vows, resins, throwables, a trader, rifts, falling stars, stealth and travel between lit Wicklights.
 
 ## Your horse, gear and builds
-- **Horse.** It comes when called, gallops on its own wind, jumps, tramples what it runs down, and grazes when you step off. Swing either side from the saddle, or loose arrows and spells ahead. Hurt it badly enough and it throws you.
-- **Equipment.** Two weapons, four pieces of armour and three charms. Armour shows on the body. It turns harm, adds poise and has weight: under a third of your limit dodges are quicker, over it you can't run. Finer pieces carry extra effects. Eleven sets of four each give a bonus at two pieces and another at four. Cloth can be dyed.
+- **Horse.** It comes when called, gallops on its own wind, jumps and jumps again in the air, lands hard enough to throw people, finds its own way between trees, tramples what it runs down, and grazes when you step off. Swing either side from the saddle, or loose arrows and spells ahead. Hurt it badly enough and it throws you.
+- **Grips.** Any one-handed weapon can be held in both hands: it hits harder and breaks stances sooner, with its own swings and its own art, and the shield goes on your back. Two one-handed weapons can be held one in each hand, again with their own swings and art.
+- **Spells.** Fourteen, found as scrolls or bought, paid for with focus. Blows give focus back. Three are kept ready at a time, and Lore decides how hard they hit. They work from the saddle too.
+- **Equipment.** Two weapons, four pieces of armour and three charms. Armour shows on the body. It turns harm, adds poise and has weight: under a third of your limit dodges are quicker, over it you can't run. Finer pieces carry extra effects. Fourteen sets of four each give a bonus at two pieces and another at four. Cloth can be dyed.
 - **Character.** Two points a level across Vigour, Endurance, Might, Finesse and Lore. Each weapon answers to some of them, graded S to D.
-- **Skill tree.** Six branches of six skills (blade, bulwark, shade, star, steed, knife), learned with echoes. Every second level gives one and every great foe gives three. What you learn stays between runs.
+- **Skill tree.** Eight branches (blade, bulwark, shade, star, steed, knife, word, hands), learned with echoes. Every second level gives one and every great foe gives three. What you learn stays between runs.
 - **Seven ways to start.** Warden, Reaver, Arcanist, Hound (bleeding), Gatewarden (stances), Crow (backs) and Penitent (no armour, no mercy). Any of them can become any other.
-- **Builds.** Twenty-four charms, twelve weapon qualities and the sets are made to be put together. Keep three sets of gear and change between them in one press.
+- **How well it is made.** Weapons and armour come plain, fine, storied, starforged or fabled. Better makes carry more qualities, and thirteen fabled weapons have a rule of their own.
+- **Builds.** Thirty-four charms, twenty weapon qualities, fourteen armour qualities, vows, vows that join two others, bargains offered after each great foe, and the sets are made to be put together. Keep three sets of gear and change between them in one press.
 - **Tempering.** Break spare gear into shards, and spend them on weapons at a Wicklight.
 
 ## How the picture is made
+- **Fire** is computed, not painted: `Tools/fire/fire.c` burns gas on a grid, and the frames are packed with their motion so the game can run them at any speed (`Flame.cs`, `Sh/GloamFlame.shader`). Smoke is lit from six sides. Air shimmers over anything large.
 The look follows published talks by the people who made the games it admires, chiefly Sucker Punch (*Real-Time Samurai Cinema*, SIGGRAPH 2021) and FromSoftware (CEDEC 2022 and 2025), and Bart Wronski's writing on local tone mapping. It all lives in `GloamLens.cs`, `Sh/GloamLens.*`, `Shade.cs` and `Sky.cs`, and costs about one millisecond on an M4 Max.
 - **Local exposure.** A 64 x 36 x 32 bilateral grid, mixed 40/60 with a wide blur, splits the picture into broad light and fine detail; only the broad part is pulled toward middle grey, so a bright sky and a dark wood both keep their detail.
 - **Film.** An AgX curve with a printed look: bright colours fade to white instead of changing hue. Fire is burnt in channel by channel, so its core turns yellow.

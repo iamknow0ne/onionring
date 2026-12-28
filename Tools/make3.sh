@@ -1,0 +1,1 @@
+cd "$(dirname "$0")/.."; python3 Tools/u.py stop; python3 Tools/u.py build | tail -8 | cut -c1-300; python3 Tools/u.py cs 'return Gloam.Ed.Weapons.Made3();'; python3 Tools/u.py cs 'return Gloam.Ed.Icons.All();'; echo FIN

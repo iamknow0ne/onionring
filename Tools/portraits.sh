@@ -1,0 +1,1 @@
+cd "$(dirname "$0")/.."; python3 Tools/u.py cs "Gloam.Inp.bot=true; var f=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance; Gloam.Hud.I.GetType().GetMethod(\"Select_\",f).Invoke(Gloam.Hud.I,null); return 1;"; sleep 3; python3 Tools/u.py cs "Gloam.Stage.Shoot(); return 1;"; sleep 26
