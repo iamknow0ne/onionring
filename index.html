@@ -12,6 +12,26 @@
 <title>Gloamreach</title>
 <meta name="claude:search" content="Gloamreach is a 3D open-world action roguelite, playable on a phone with touch controls or on a computer. The player picks a class, explores a new island each run, fights with dodges, parries and combos, gathers vows and weapons while a storm closes in, and faces Night Lords before freeing a chained star. Combat is very bloody, with severed limbs that can be switched off, and trees, ruins and ground can be destroyed. Dark-fantasy, soulslike, realistic snow, armour, ruins and forests with changing weather, day and night, five biomes and permanent upgrades.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script data-hostin-sync defer src="/vitrail/saves/game-v1.js"></script>
+<script>
+(function(){
+ try{
+  if(self!==top||!localStorage.getItem('hostin.cloud.v1'))return
+  const flag='hostin-start:'+location.pathname
+  const until=Number(sessionStorage.getItem(flag))
+  sessionStorage.removeItem(flag)
+  if(until>Date.now())return
+  window.__hostinStart=function(){
+   sessionStorage.setItem(flag,String(Date.now()+30000))
+   location.reload()
+  }
+  sessionStorage.setItem(flag,'0')
+  window.__hostinCheck=true
+  window.__hostinTimeout=setTimeout(window.__hostinStart,15000)
+  document.write('<style>body{background:#090c20;color:#e3efff;font:16px system-ui}</style><body><p style="text-align:center;margin:20vh auto">Cloud · Vérification…</p><template id="hostin-wait">')
+ }catch{}
+})()
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#ebe6da;--dim:#a9a89f;--pan:#0e1114f2;--pan2:#1b2025;--line:#4a4f52;--hot:#b99a62;--star:#c3cedd;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--dis:"Grenze Gotisch","Palatino Linotype",serif}
