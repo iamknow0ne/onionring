@@ -1,0 +1,35 @@
+{
+  "name": "Gloamreach",
+  "short_name": "Gloamreach",
+  "theme_color": "#090c20",
+  "background_color": "#090c20",
+  "display": "standalone",
+  "id": "/onionring/",
+  "scope": "./",
+  "start_url": "./",
+  "icons": [
+    {
+      "src": "home-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "home-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "home-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "Traverse une île enneigée à cheval, affronte ses gardiens et remonte jusqu’à l’étoile enchaînée.",
+  "lang": "fr",
+  "categories": [
+    "games"
+  ]
+}
